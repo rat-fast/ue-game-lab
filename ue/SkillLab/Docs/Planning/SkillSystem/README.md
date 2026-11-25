@@ -2,7 +2,7 @@
 
 ## 目录原则
 
-策划文档按“长期目标”和“批次”组织。长期目标描述希望系统逐步获得的能力方向；每个批次先明确具体技能需求，再从这些技能中抽取可复用的公共基建需求。
+策划文档按“长期目标”和“批次”组织。长期目标描述系统的能力方向。技能内容批次先明确具体技能需求，再抽取共用能力。系统功能批次按目标、行为和验收组织。
 
 ```text
 Planning/SkillSystem/
@@ -23,6 +23,7 @@ Planning/SkillSystem/
 
 ## 阅读方式
 
+- [AI 驱动的技能执行测试](Batches/HeadlessSkillActivation/README.md)串联临时场景准备、真实执行、Capture 采集和验收。
 - 了解长期能力方向：读 [长期目标](LongTerm/README.md)。
 - 设计或实现某一批：先读该批 [README](Batches/Batch01-SixSkillVerticalSlice/README.md)，再看该批 `Skills/` 与 `Infrastructure/`。
 - 技能需求描述具体玩家体验、目标、时序、效果、参数和验收；基建需求从技能组合中抽取公共能力、通用规则和独立验收。

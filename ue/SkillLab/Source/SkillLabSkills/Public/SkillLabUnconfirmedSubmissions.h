@@ -53,6 +53,7 @@ public:
 	bool CanAcceptConfirmedCooldown(const USkillLabAbilitySystemComponent* ASC) const;
 	bool StartConfirmedCooldown(FName SkillId, double EndTime);
 	void ResetConfirmedCooldowns();
+	bool ResetConfirmedCooldown(FName SkillId);
 	const TArray<FSkillLabUnconfirmedSubmission>& GetRecords() const { return Records; }
 	const FSkillLabSubmissionResults& GetProductionResults() const { return ProductionResults; }
 	// 通知只提示查询；不能携带一个 bool 授权结算。定时重试同一查询不重执行动作。

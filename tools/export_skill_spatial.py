@@ -17,12 +17,21 @@ import time
 import zlib
 from datetime import datetime, timezone
 
+try:
+    import skill_capture_output
+except ModuleNotFoundError:
+    from tools import skill_capture_output
+
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_PROJECT = REPO / "ue/SkillLab/SkillLab.uproject"
 DEFAULT_ENGINE = Path("D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe")
+SKILL_EXECUTION_TEST_CONFIG = REPO / "configs/skill_execution_test.json"
 SETTINGS_RELATIVE = Path("Saved/SpatialExportTool/settings.json")
 PROTOCOL_VERSION = 1
+TEST_POLICY_VERSION = 1
+# Windows Popen.wait converts seconds to a DWORD millisecond timeout. The last value means INFINITE.
+MAX_TEST_RUN_SECONDS = (2**32 - 2) / 1000
 
 
 class ExportError(ValueError):
@@ -35,14 +44,22 @@ class JsonArgumentParser(argparse.ArgumentParser):
         raise SystemExit(1)
 
 
-def read_json(path: Path) -> dict:
+def parse_json(data: bytes, path: Path) -> dict:
     try:
-        value = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        value = json.loads(data.decode("utf-8-sig"))
+    except (UnicodeError, ValueError) as exc:
         raise ExportError(f"无法读取 JSON {path}: {exc}") from exc
     if not isinstance(value, dict):
-        raise ExportError("请求 JSON 顶层必须是对象")
+        raise ExportError(f"JSON {path} 顶层必须是对象")
     return value
+
+
+def read_json(path: Path) -> dict:
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise ExportError(f"无法读取 JSON {path}: {exc}") from exc
+    return parse_json(data, path)
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -65,12 +82,18 @@ def absolute_path(value, field: str, *, must_exist: bool = False) -> Path:
 
 
 def finite_number(value, field: str, *, minimum=None, strict=False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ExportError(f"{field} 必须是有限数字")
+    try:
+        value = float(value)
+    except OverflowError as exc:
+        raise ExportError(f"{field} 必须是有限数字") from exc
+    if not math.isfinite(value):
         raise ExportError(f"{field} 必须是有限数字")
     if minimum is not None and (value <= minimum if strict else value < minimum):
         qualifier = "大于" if strict else "不小于"
         raise ExportError(f"{field} 必须{qualifier} {minimum}")
-    return float(value)
+    return value
 
 
 def check_actor_locator(value, field: str) -> None:
@@ -91,6 +114,139 @@ def check_vector(value, field: str, length=3) -> list[float]:
     return [finite_number(item, f"{field}[{index}]") for index, item in enumerate(value)]
 
 
+def check_fields(value, field: str, allowed, *, require_all=False) -> None:
+    if not isinstance(value, dict):
+        raise ExportError(f"{field} 必须是 JSON 对象")
+    unknown = value.keys() - allowed
+    if unknown:
+        raise ExportError(f"{field} 包含未知或不适用字段: {', '.join(sorted(unknown))}")
+    if require_all and (missing := allowed - value.keys()):
+        raise ExportError(f"{field} 缺少字段: {', '.join(sorted(missing))}")
+
+
+def check_ratio(value, field: str) -> float:
+    ratio = finite_number(value, field, minimum=0, strict=True)
+    if ratio >= 1:
+        raise ExportError(f"{field} 必须小于 1")
+    return ratio
+
+
+def check_target_count(value, field: str) -> int:
+    if type(value) is not int or not 1 <= value <= 2**31 - 1:
+        raise ExportError(f"{field} 必须是 1 至 2147483647 的整数")
+    return value
+
+
+def check_test_run_seconds(value, field: str) -> float:
+    seconds = finite_number(value, field, minimum=0, strict=True)
+    if seconds > MAX_TEST_RUN_SECONDS:
+        raise ExportError(f"{field} 必须不超过 {MAX_TEST_RUN_SECONDS} 秒，以便进程等待使用有限超时")
+    return seconds
+
+
+def read_test_policy_defaults() -> dict:
+    path = SKILL_EXECUTION_TEST_CONFIG
+    root = str(path)
+    defaults = read_json(path)
+    sections = {
+        "unit_target": {"forward_range_ratio"},
+        "ground_target": {"forward_range_ratio"},
+        "area_targets": {"default_count", "radius_ratio"},
+        "observation": {"post_cast_seconds", "max_run_seconds"},
+    }
+    check_fields(defaults, root, {"version", *sections}, require_all=True)
+    if type(defaults["version"]) is not int or defaults["version"] != TEST_POLICY_VERSION:
+        raise ExportError(f"{root}.version 必须是整数 {TEST_POLICY_VERSION}")
+    for section, fields in sections.items():
+        check_fields(defaults[section], f"{root}.{section}", fields, require_all=True)
+    for section in ("unit_target", "ground_target"):
+        check_ratio(defaults[section]["forward_range_ratio"], f"{root}.{section}.forward_range_ratio")
+    area = defaults["area_targets"]
+    check_target_count(area["default_count"], f"{root}.area_targets.default_count")
+    check_ratio(area["radius_ratio"], f"{root}.area_targets.radius_ratio")
+    observation = defaults["observation"]
+    post_cast = finite_number(observation["post_cast_seconds"], f"{root}.observation.post_cast_seconds", minimum=0)
+    max_run = check_test_run_seconds(observation["max_run_seconds"], f"{root}.observation.max_run_seconds")
+    if max_run <= post_cast:
+        raise ExportError(f"{root}.observation.max_run_seconds 必须大于 post_cast_seconds")
+    return defaults
+
+
+def resolve_test_policy(intent, defaults: dict, timeout_seconds: float | None) -> dict:
+    if not isinstance(intent, dict):
+        raise ExportError("test_intent 必须是 JSON 对象")
+    category = intent.get("target_category")
+    if category not in ("unit", "ground", "self", "direction"):
+        raise ExportError("test_intent.target_category 必须是 unit、ground、self 或 direction")
+    allowed = {"target_category", "target_count", "post_cast_seconds", "max_run_seconds", "intent"}
+    if "intent" in intent and (not isinstance(intent["intent"], str) or any(ord(char) < 32 for char in intent["intent"])):
+        raise ExportError("test_intent.intent 必须是无控制字符的字符串")
+    if category in ("unit", "ground", "direction"):
+        allowed.add("direction_xy")
+    if category in ("unit", "ground"):
+        allowed.update({"target_count", "distance_cm", "forward_range_ratio"})
+    if category == "ground":
+        allowed.update({"ground_location_cm", "placement_radius_cm", "area_radius_ratio"})
+    check_fields(intent, "test_intent", allowed)
+
+    policy = {"version": defaults["version"], "target_category": category}
+    default_count = defaults["area_targets"]["default_count"] if category == "ground" else 1
+    count = check_target_count(intent.get("target_count", default_count), "test_intent.target_count")
+    if category in ("unit", "self", "direction") and count != 1:
+        raise ExportError(f"{category} 的 test_intent.target_count 必须为 1")
+    policy["target_count"] = count
+    if "direction_xy" in intent:
+        direction = check_vector(intent["direction_xy"], "test_intent.direction_xy", length=2)
+        if not any(direction):
+            raise ExportError("test_intent.direction_xy 必须是非零向量")
+        policy["direction_xy"] = direction
+    if category in ("unit", "ground"):
+        forward_ratio = check_ratio(
+            intent.get("forward_range_ratio", defaults[f"{category}_target"]["forward_range_ratio"]),
+            "test_intent.forward_range_ratio",
+        )
+        distance = None
+        if "distance_cm" in intent:
+            distance = finite_number(intent["distance_cm"], "test_intent.distance_cm", minimum=0)
+        if "ground_location_cm" in intent:
+            policy["ground_location_cm"] = check_vector(intent["ground_location_cm"], "test_intent.ground_location_cm")
+        elif distance is not None:
+            policy["distance_cm"] = distance
+        else:
+            policy["forward_range_ratio"] = forward_ratio
+    if category == "ground":
+        radius_ratio = check_ratio(intent.get("area_radius_ratio", defaults["area_targets"]["radius_ratio"]),
+                                   "test_intent.area_radius_ratio")
+        radius = None
+        if "placement_radius_cm" in intent:
+            radius = finite_number(intent["placement_radius_cm"], "test_intent.placement_radius_cm", minimum=0)
+        if policy["target_count"] > 1:
+            if radius is None:
+                policy["area_radius_ratio"] = radius_ratio
+            else:
+                policy["placement_radius_cm"] = radius
+
+    observation = defaults["observation"]
+    policy["post_cast_seconds"] = finite_number(intent.get("post_cast_seconds", observation["post_cast_seconds"]),
+                                                "test_intent.post_cast_seconds", minimum=0)
+    if "max_run_seconds" in intent:
+        max_run = check_test_run_seconds(intent["max_run_seconds"], "test_intent.max_run_seconds")
+        if timeout_seconds is not None and timeout_seconds != max_run:
+            raise ExportError("timeout_seconds 必须与 test_intent.max_run_seconds 一致")
+    elif timeout_seconds is not None:
+        max_run = timeout_seconds
+    else:
+        max_run = float(observation["max_run_seconds"])
+    policy["max_run_seconds"] = max_run
+    return policy
+
+
+def test_request_metadata(request: dict) -> dict:
+    if "effective_test_policy" not in request:
+        return {}
+    return {key: request[key] for key in ("test_intent", "effective_test_policy", "timeout_seconds")}
+
+
 def normalize_request(raw: dict, mode: str, project: Path) -> dict:
     request = dict(raw)
     if "project_path" in request:
@@ -105,6 +261,15 @@ def normalize_request(raw: dict, mode: str, project: Path) -> dict:
             raise ExportError("capture 需要非空 skill_id")
     elif request.get("skill_id") is not None and not isinstance(request["skill_id"], str):
         raise ExportError("skill_id 必须是字符串")
+    if "effective_test_policy" in request:
+        raise ExportError("effective_test_policy 由 CLI 生成")
+    is_skill_test = "test_intent" in request
+    if is_skill_test:
+        if mode != "capture":
+            raise ExportError("test_intent 只适用于 capture")
+        for key in ("target", "duration_seconds"):
+            if key in request:
+                raise ExportError(f"test_intent 不能与 {key} 同时提供")
     target = request.get("target")
     if target is not None:
         if not isinstance(target, dict) or len(target) != 1 or not ("actor" in target or "ground_location" in target):
@@ -119,14 +284,25 @@ def normalize_request(raw: dict, mode: str, project: Path) -> dict:
     for key, default, minimum, strict in (("warmup_seconds", 1.0, 0, False),
                                           ("pre_request_seconds", 0.25, 0, False),
                                           ("duration_seconds", None, 0, True),
-                                          ("sample_hz", 30.0, 0, True),
-                                          ("timeout_seconds", 120.0, 0, True)):
+                                          ("sample_hz", 30.0, 0, True)):
+        if is_skill_test and key == "duration_seconds":
+            continue
         if mode == "inspect" and key == "duration_seconds":
             request[key] = 0.0
             continue
         if request.get(key) is None and default is None:
             raise ExportError(f"{key} 是必填字段")
         request[key] = finite_number(request.get(key, default), key, minimum=minimum, strict=strict)
+    if is_skill_test:
+        timeout = None
+        if "timeout_seconds" in request:
+            timeout = check_test_run_seconds(request["timeout_seconds"], "timeout_seconds")
+        policy = resolve_test_policy(request["test_intent"], read_test_policy_defaults(), timeout)
+        request["effective_test_policy"] = policy
+        request["timeout_seconds"] = policy["max_run_seconds"]
+    else:
+        request["timeout_seconds"] = finite_number(request.get("timeout_seconds", 120.0),
+                                                   "timeout_seconds", minimum=0, strict=True)
     if mode == "inspect":
         request["duration_seconds"] = 0.0
         request["pre_request_seconds"] = 0.0
@@ -162,14 +338,22 @@ def normalize_request(raw: dict, mode: str, project: Path) -> dict:
     if not isinstance(queries, list):
         raise ExportError("reference_queries 必须是数组")
     for index, query in enumerate(queries):
-        if not isinstance(query, dict) or query.get("source") not in {"caster", "target", "related_actor"}:
+        if not isinstance(query, dict) or query.get("source") not in ("caster", "target", "related_actor"):
             raise ExportError(f"reference_queries[{index}].source 无效")
-        if query.get("kind") not in {"bone", "socket"} or not all(isinstance(query.get(k), str) and query[k] for k in ("component_path", "name")):
+        if query.get("kind") not in ("bone", "socket") or not all(isinstance(query.get(k), str) and query[k] for k in ("component_path", "name")):
             raise ExportError(f"reference_queries[{index}] 需要 component_path、kind 和 name")
     request["reference_queries"] = queries
     request["project_path"] = str(project)
-    known_runtime = request["warmup_seconds"] + request["pre_request_seconds"] + request["duration_seconds"]
-    if request["timeout_seconds"] <= known_runtime:
+    preparation_seconds = request["warmup_seconds"] + request["pre_request_seconds"]
+    if is_skill_test:
+        if request["timeout_seconds"] <= preparation_seconds + policy["post_cast_seconds"]:
+            raise ExportError("max_run_seconds / timeout_seconds 必须大于 warmup_seconds、pre_request_seconds "
+                              "与 post_cast_seconds 之和，为启动、Cast 和落盘留出余量")
+        try:
+            json.dumps(request, allow_nan=False)
+        except ValueError as exc:
+            raise ExportError(f"请求包含无法写入 JSON 的非有限数值: {exc}") from exc
+    elif request["timeout_seconds"] <= preparation_seconds + request["duration_seconds"]:
         raise ExportError("timeout_seconds 必须长于 warmup、pre_request 和 capture duration 的已知时间预算")
     return request
 
@@ -257,6 +441,12 @@ def finalize_manifest(output: Path, request: dict, mode: str, run_id: str,
             except ExportError as exc:
                 errors.append(f"{relative} 无效: {exc}")
                 missing.append(f"{relative}:valid_json")
+    test_metadata = test_request_metadata(request)
+    if "configuration.json" in files:
+        for key, expected in test_metadata.items():
+            if configuration.get(key) != expected:
+                errors.append(f"configuration.json {key} 缺失或与标准化请求不一致")
+                missing.append(f"configuration.json:{key}")
     if not isinstance(configuration.get("granted_skills"), list):
         errors.append("configuration.json 缺少 granted_skills 数组")
         missing.append("configuration.json:granted_skills")
@@ -404,6 +594,7 @@ def finalize_manifest(output: Path, request: dict, mode: str, run_id: str,
         "errors": errors,
         "limitations": receipt.get("limitations", []),
         "ue_exit_code": process_code,
+        **test_metadata,
     }
     write_json(output / "manifest.json", manifest)
     return manifest
@@ -453,6 +644,7 @@ def run(args) -> int:
     run_id = None
     errors: list[str] = []
     process_code = None
+    test_metadata = {}
     try:
         request_path = absolute_path(args.request, "request", must_exist=True)
         original_request_bytes = request_path.read_bytes()
@@ -461,11 +653,15 @@ def run(args) -> int:
             engine = absolute_path(args.engine, "engine_executable", must_exist=True)
         else:
             engine = DEFAULT_ENGINE
-        request = normalize_request(read_json(request_path), args.mode, project)
+        request = normalize_request(parse_json(original_request_bytes, request_path), args.mode, project)
         if "engine_executable" in request:
             engine = absolute_path(request["engine_executable"], "engine_executable", must_exist=True)
         if not engine.is_file():
             raise ExportError(f"未找到 UE 运行程序: {engine}; 请通过 --engine 指定")
+        if args.mode == "capture":
+            code, result = skill_capture_output.capture_session(request, engine, png_size, process_tree_stop)
+            print(json.dumps(result, ensure_ascii=False))
+            return code
         root = request.get("output_root")
         if root:
             output_root = absolute_path(root, "output_root")
@@ -489,11 +685,12 @@ def run(args) -> int:
         request["run_id"] = run_id
         request["mode"] = args.mode
         request["protocol_version"] = PROTOCOL_VERSION
+        test_metadata = test_request_metadata(request)
         write_json(output / "request.json", request)
         (output / "request.original.json").write_bytes(original_request_bytes)
         write_json(output / "manifest.json", {"schema_version": PROTOCOL_VERSION, "run_id": run_id,
                                                "mode": args.mode, "status": "failed", "files": [],
-                                               "errors": ["UE 会话尚未回执"]})
+                                               "errors": ["UE 会话尚未回执"], **test_metadata})
         log_path = output / "ue.log"
         command = [str(engine), str(request["project_path"]), request["map"], "-game", "-windowed", "-d3d11",
                    f"-ResX={request['resolution'][0]}", f"-ResY={request['resolution'][1]}",
@@ -506,9 +703,12 @@ def run(args) -> int:
                 kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
             else:
                 kwargs["start_new_session"] = True
+            launch_deadline = time.monotonic() + request["timeout_seconds"]
+            launch_unix_ms = time.time_ns() // 1_000_000
+            command.append(f"-SkillLabSpatialExportStartUnixMs={launch_unix_ms}")
             process = subprocess.Popen(command, **kwargs)
             try:
-                process_code = process.wait(timeout=request["timeout_seconds"])
+                process_code = process.wait(timeout=max(0.0, launch_deadline - time.monotonic()))
             except subprocess.TimeoutExpired:
                 phase_path = output / "ue_phase.json"
                 try:
@@ -534,17 +734,20 @@ def run(args) -> int:
         code = {"complete": 0, "partial": 2, "failed": 1}[manifest["status"]]
         print(json.dumps(result_line(run_id, manifest["status"], output, manifest["errors"]), ensure_ascii=False))
         return code
-    except (ExportError, OSError, subprocess.SubprocessError, ValueError) as exc:
+    except (OSError, OverflowError, subprocess.SubprocessError, ValueError) as exc:
         errors.append(str(exc))
         if output is not None and run_id is not None:
             try:
-                fallback = {"project_path": str(DEFAULT_PROJECT), "map": None, "caster": None}
                 write_json(output / "diagnostics.txt", {"errors": errors})
                 write_json(output / "manifest.json", {"schema_version": PROTOCOL_VERSION, "run_id": run_id,
-                                                       "mode": args.mode, "status": "failed", "errors": errors})
+                                                       "mode": args.mode, "status": "failed", "errors": errors,
+                                                       **test_metadata})
             except OSError:
                 pass
-        print(json.dumps(result_line(run_id, "failed", output, errors), ensure_ascii=False))
+        result = result_line(run_id, "failed", output, errors)
+        if args.mode == "capture":
+            result.pop("manifest_path", None)
+        print(json.dumps(result, ensure_ascii=False))
         return 1
 
 

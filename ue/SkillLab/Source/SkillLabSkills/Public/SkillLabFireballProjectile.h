@@ -35,6 +35,8 @@ public:
 	const USphereComponent* GetCollisionShape() const { return Collision; }
 	const UProjectileMovementComponent* GetProjectileMovement() const { return Movement; }
 	const UStaticMeshComponent* GetProjectileVisual() const { return Visual; }
+	float GetEffectiveBaseVisualScale() const { return Parameters.VisualScale; }
+	float GetEffectiveCollisionRadius() const { return Parameters.CollisionRadius; }
 	AActor* GetSourceActor() const { return Source.Get(); }
 	AActor* GetTargetActor() const { return Target.Get(); }
 

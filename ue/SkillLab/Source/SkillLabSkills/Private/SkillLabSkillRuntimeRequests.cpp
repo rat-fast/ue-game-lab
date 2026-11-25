@@ -87,7 +87,6 @@ FSkillLabSkillResult USkillLabSkillRuntimeComponent::SubmitSkillRequest(const FS
 	return SubmitSkillOperation(InRequest, Category, AbilityCategory);
 }
 
-
 FSkillLabSkillResult USkillLabSkillRuntimeComponent::SubmitSkillOperationRequest(const FSkillLabSkillRequest& InRequest,
 	const ESkillLabOperationCategory Category)
 {
@@ -97,7 +96,7 @@ FSkillLabSkillResult USkillLabSkillRuntimeComponent::SubmitSkillOperationRequest
 
 
 FSkillLabSkillResult USkillLabSkillRuntimeComponent::SubmitSkillOperation(const FSkillLabSkillRequest& InRequest,
- const ESkillLabOperationCategory Category, const FGameplayTag AbilityCategory)
+	const ESkillLabOperationCategory Category, const FGameplayTag AbilityCategory)
 {
  FSkillLabSkillRequest Request = InRequest;
  const uint64 RequestGeneration = RuntimeGeneration;
@@ -175,7 +174,7 @@ FSkillLabSkillResult USkillLabSkillRuntimeComponent::SubmitSkillOperation(const 
   return Reject(Request, TEXT("SessionOwnerUnavailable"));
  if (UnconfirmedSubmissions->BlocksSkill(Request.SkillId)) return Reject(Request, TEXT("SubmissionUnconfirmed"));
  if (AcceptedRequestIds.Contains(Request.RequestId)) return Reject(Request, TEXT("RequestDuplicate"));
- return TryActivateRequest(Request, Definition);
+	return TryActivateRequest(Request, Definition);
 }
 
 FSkillLabSkillResult USkillLabSkillRuntimeComponent::TryActivateRequest(FSkillLabSkillRequest Request, const FSkillLabSkillDefinition& Definition)
@@ -189,7 +188,7 @@ FSkillLabSkillResult USkillLabSkillRuntimeComponent::TryActivateRequest(FSkillLa
  const auto* Attributes = ASC->GetCombatAttributeSet();
  if (!Attributes || ASC->GetAvailableEnergy() < Definition.Cost) return Reject(Request, TEXT("InsufficientEnergy"));
  AActor* ResolvedTarget = nullptr;
- if (!FSkillLabTargetingService::ValidateRequest(*this, Request, Definition, ResolvedTarget, Reason)) return Reject(Request, Reason);
+	if (!FSkillLabTargetingService::ValidateRequest(*this, Request, Definition, ResolvedTarget, Reason)) return Reject(Request, Reason);
  Request.Target = ResolvedTarget;
  TStrongObjectPtr<USkillLabCastExecution> Guard(NewObject<USkillLabCastExecution>(this));
  auto& Execution = *Guard;

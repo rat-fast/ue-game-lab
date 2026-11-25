@@ -90,6 +90,13 @@ void USkillLabUnconfirmedSubmissions::ResetConfirmedCooldowns()
 	if (!HasUnconfirmed()) CooldownEnd.Reset();
 }
 
+bool USkillLabUnconfirmedSubmissions::ResetConfirmedCooldown(const FName SkillId)
+{
+	if (HasUnconfirmed() || SkillId.IsNone()) return false;
+	CooldownEnd.Remove(SkillId);
+	return true;
+}
+
 void USkillLabUnconfirmedSubmissions::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);

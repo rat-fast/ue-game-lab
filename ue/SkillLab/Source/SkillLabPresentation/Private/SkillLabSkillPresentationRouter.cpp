@@ -87,8 +87,8 @@ void USkillLabSkillPresentationRouter::ShowSpatial(const FSkillLabSkillResult& R
 		if (!Marker) { UE_LOG(LogTemp, Warning, TEXT("[SkillLabSpatial] Skill=%s Object=%s: spawn failed"), *Result.SkillId.ToString(), *D.Name.ToString()); continue; }
 		Marker->InitializeShape(Event == TEXT("TargetSelected") ? ESkillLabFeedbackShape::Ring : ESkillLabFeedbackShape::TargetFrame,
 			(Result.VisualRadius > 0 ? Result.VisualRadius : 70.0f) * D.VisualScale, FColor::Purple, 1.5f);
-		Marker->SetObservationSource(Result, D.Name, Result.VisualRadius > 0 ? Result.VisualRadius : 70.0f, D.VisualScale);
 		if (Mesh) Marker->SetSpatialMesh(Mesh);
+		Marker->SetObservationSource(Result, D.Name, Result.VisualRadius > 0 ? Result.VisualRadius : 70.0f, D.VisualScale);
 		bSpatialProduced = true;
 		if (D.bFollow)
 		{

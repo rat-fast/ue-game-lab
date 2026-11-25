@@ -41,6 +41,9 @@ public:
 	FName GetObservedBindingName() const { return ObservedBindingName; }
 	AActor* GetObservedSourceActor() const { return ObservedSourceActor.Get(); }
 	AActor* GetObservedTargetActor() const { return ObservedTargetActor.Get(); }
+	AActor* GetObservedRelatedActor() const { return ObservedRelatedActor.Get(); }
+	const FVector& GetObservedTargetLocation() const { return ObservedTargetLocation; }
+	bool HasObservedTargetLocation() const { return bHasObservedTargetLocation; }
 	int32 GetObservedRequestId() const { return ObservedRequestId; }
 	int32 GetObservedCastId() const { return ObservedCastId; }
 	const FSkillLabCastExecutionToken& GetObservedCastToken() const { return ObservedCastToken; }
@@ -86,6 +89,9 @@ private:
 	FName ObservedBindingName = NAME_None;
 	TWeakObjectPtr<AActor> ObservedSourceActor;
 	TWeakObjectPtr<AActor> ObservedTargetActor;
+	TWeakObjectPtr<AActor> ObservedRelatedActor;
+	FVector ObservedTargetLocation = FVector::ZeroVector;
+	bool bHasObservedTargetLocation = false;
 	int32 ObservedRequestId = 0;
 	int32 ObservedCastId = 0;
 	FSkillLabCastExecutionToken ObservedCastToken;

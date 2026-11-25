@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import zlib
 from types import SimpleNamespace
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("export_skill_spatial", Path(__file__).parents[1] / "export_skill_spatial.py")
 exporter = importlib.util.module_from_spec(spec)
@@ -29,6 +30,203 @@ class SpatialExportInputs(unittest.TestCase):
 
     def normalize(self, request=None):
         return exporter.normalize_request(request or self.base, "capture", self.project)
+
+    def skill_test_request(self, category="unit", **intent):
+        return {"map": self.base["map"], "caster": self.base["caster"], "skill_id": self.base["skill_id"],
+                "test_intent": {"target_category": category, **intent}}
+
+    def test_skill_test_uses_shared_defaults_by_category(self):
+        for category, category_policy in (
+            ("unit", {"target_count": 1, "forward_range_ratio": 0.8}),
+            ("ground", {"target_count": 3, "forward_range_ratio": 0.8, "area_radius_ratio": 0.5}),
+            ("self", {"target_count": 1}),
+            ("direction", {"target_count": 1}),
+        ):
+            with self.subTest(category=category):
+                raw = self.skill_test_request(category)
+                request = self.normalize(raw)
+                self.assertEqual(request["effective_test_policy"],
+                                 {"version": 1, "target_category": category, "max_run_seconds": 120,
+                                  "post_cast_seconds": 10, **category_policy})
+                self.assertEqual(request["test_intent"], raw["test_intent"])
+                self.assertEqual(request["timeout_seconds"], 120)
+                self.assertNotIn("duration_seconds", request)
+
+    def test_skill_test_rereads_shared_config(self):
+        config = self.root / "test-policy.json"
+        defaults = exporter.read_json(exporter.SKILL_EXECUTION_TEST_CONFIG)
+        defaults["unit_target"]["forward_range_ratio"] = 0.6
+        defaults["ground_target"]["forward_range_ratio"] = 0.7
+        defaults["area_targets"].update(default_count=5, radius_ratio=0.4)
+        defaults["observation"].update(post_cast_seconds=2, max_run_seconds=12)
+        exporter.write_json(config, defaults)
+        with patch.object(exporter, "SKILL_EXECUTION_TEST_CONFIG", config):
+            ground = self.normalize(self.skill_test_request("ground"))["effective_test_policy"]
+            self.assertEqual(ground, {"version": 1, "target_category": "ground", "target_count": 5,
+                                      "forward_range_ratio": 0.7, "area_radius_ratio": 0.4,
+                                      "post_cast_seconds": 2, "max_run_seconds": 12})
+            defaults["unit_target"]["forward_range_ratio"] = 0.3
+            exporter.write_json(config, defaults)
+            self.assertEqual(self.normalize(self.skill_test_request())["effective_test_policy"]["forward_range_ratio"], 0.3)
+
+    def test_skill_test_resolves_request_overrides(self):
+        raw = self.skill_test_request("ground", target_count=4, forward_range_ratio=0.7, area_radius_ratio=0.6,
+                                      direction_xy=[2, -3], post_cast_seconds=0, max_run_seconds=25)
+        request = self.normalize(raw)
+        self.assertEqual(request["effective_test_policy"], {"version": 1, **{key: value for key, value in raw["test_intent"].items() if key != "intent"}})
+        self.assertEqual(request["timeout_seconds"], 25)
+        raw["test_intent"].update(distance_cm=600, placement_radius_cm=125)
+        policy = self.normalize(raw)["effective_test_policy"]
+        self.assertEqual(policy["distance_cm"], 600)
+        self.assertEqual(policy["placement_radius_cm"], 125)
+        self.assertNotIn("forward_range_ratio", policy)
+        self.assertNotIn("area_radius_ratio", policy)
+        raw["test_intent"]["ground_location_cm"] = [-10, 10, 12.5]
+        request = self.normalize(raw)
+        self.assertEqual(request["effective_test_policy"]["ground_location_cm"], [-10, 10, 12.5])
+        self.assertNotIn("distance_cm", request["effective_test_policy"])
+        self.assertEqual(request["test_intent"], raw["test_intent"])
+        raw["test_intent"]["target_count"] = 1
+        self.assertNotIn("placement_radius_cm", self.normalize(raw)["effective_test_policy"])
+        self.assertNotIn("area_radius_ratio", self.normalize(raw)["effective_test_policy"])
+        unit = self.normalize(self.skill_test_request(distance_cm=0, direction_xy=[0, -2]))["effective_test_policy"]
+        self.assertEqual(unit["distance_cm"], 0)
+        self.assertEqual(unit["direction_xy"], [0, -2])
+
+    def test_observation_intent_is_preserved_without_changing_test_policy(self):
+        raw = self.skill_test_request("unit", intent="Check Fireball release offset")
+        request = self.normalize(raw)
+        self.assertEqual(request["test_intent"]["intent"], "Check Fireball release offset")
+        self.assertNotIn("intent", request["effective_test_policy"])
+        raw["test_intent"]["intent"] = "bad\nintent"
+        with self.assertRaisesRegex(exporter.ExportError, "intent"):
+            self.normalize(raw)
+
+    def test_skill_test_rejects_invalid_intent(self):
+        cases = (
+            ("test_intent", []),
+            ("target_category", ["ground"]), ("target_category", "Ground"), ("target_category", None),
+            ("target_count", 0), ("target_count", -2), ("target_count", 2.0),
+            ("target_count", 2**31), ("target_count", True),
+            ("distance_cm", -1), ("distance_cm", "1"), ("distance_cm", float("nan")),
+            ("forward_range_ratio", 0), ("forward_range_ratio", 1), ("forward_range_ratio", float("inf")),
+            ("direction_xy", [0, 0]), ("direction_xy", [1, 0, 0]), ("direction_xy", [1, False]),
+            ("ground_location_cm", [0, 1]), ("ground_location_cm", [0, 1, float("inf")]),
+            ("placement_radius_cm", -1), ("placement_radius_cm", None), ("placement_radius_cm", -(10**400)),
+            ("area_radius_ratio", -1), ("area_radius_ratio", float("nan")),
+            ("post_cast_seconds", -1), ("post_cast_seconds", float("inf")),
+            ("max_run_seconds", 0), ("max_run_seconds", -1), ("max_run_seconds", True),
+            ("max_run_seconds", float("inf")), ("max_run_seconds", exporter.MAX_TEST_RUN_SECONDS + 1),
+            ("target_relation", "enemy"),
+        )
+        for field, value in cases:
+            with self.subTest(field=field, value=value):
+                raw = self.skill_test_request("ground")
+                if field == "test_intent":
+                    raw[field] = value
+                else:
+                    raw["test_intent"][field] = value
+                with self.assertRaisesRegex(exporter.ExportError, field):
+                    self.normalize(raw)
+        with self.assertRaisesRegex(exporter.ExportError, "target_count"):
+            self.normalize(self.skill_test_request(target_count=2))
+        with self.assertRaisesRegex(exporter.ExportError, "ground_location_cm"):
+            self.normalize(self.skill_test_request(ground_location_cm=[0, 1, 2]))
+
+    def test_skill_test_rejects_invalid_shared_config(self):
+        config = self.root / "test-policy.json"
+        with patch.object(exporter, "SKILL_EXECUTION_TEST_CONFIG", config):
+            with self.assertRaisesRegex(exporter.ExportError, "test-policy.json"):
+                self.normalize(self.skill_test_request())
+            config.write_text("{", encoding="utf-8")
+            with self.assertRaisesRegex(exporter.ExportError, "test-policy.json"):
+                self.normalize(self.skill_test_request())
+        defaults = exporter.read_json(exporter.SKILL_EXECUTION_TEST_CONFIG)
+        for overrides, field in (
+            ({"version": True}, "version"), ({"version": 2}, "version"),
+            ({"ground_target": {}}, "forward_range_ratio"),
+            ({"unit_target": {"forward_range_ratio": 1.2}}, "forward_range_ratio"),
+            ({"area_targets": {"default_count": 0, "radius_ratio": 0.3}}, "default_count"),
+            ({"observation": {"post_cast_seconds": 4, "max_run_seconds": 3}}, "max_run_seconds"),
+        ):
+            with self.subTest(overrides=overrides):
+                exporter.write_json(config, dict(defaults, **overrides))
+                with patch.object(exporter, "SKILL_EXECUTION_TEST_CONFIG", config):
+                    with self.assertRaisesRegex(exporter.ExportError, field):
+                        self.normalize(self.skill_test_request())
+
+    def test_skill_test_budget_and_legacy_timeout_override(self):
+        raw = self.skill_test_request(max_run_seconds=11.25)
+        with self.assertRaisesRegex(exporter.ExportError, "max_run_seconds"):
+            self.normalize(raw)
+        raw["test_intent"]["max_run_seconds"] = 11.5
+        request = self.normalize(raw)
+        self.assertEqual(request["timeout_seconds"], 11.5)
+        raw["timeout_seconds"] = 12
+        with self.assertRaisesRegex(exporter.ExportError, "一致"):
+            self.normalize(raw)
+        raw["timeout_seconds"] = 11.5
+        self.assertEqual(self.normalize(raw)["timeout_seconds"], 11.5)
+        del raw["test_intent"]["max_run_seconds"]
+        self.assertEqual(self.normalize(raw)["effective_test_policy"]["max_run_seconds"], 11.5)
+
+    def test_legacy_capture_and_inspect_do_not_load_test_defaults(self):
+        with patch.object(exporter, "SKILL_EXECUTION_TEST_CONFIG", self.root / "missing.json"):
+            raw = dict(self.base, target={"actor": {"level_actor_path": "/Game/Test.Target"}}, timeout_seconds=4)
+            request = self.normalize(raw)
+            self.assertEqual(request["target"], raw["target"])
+            self.assertEqual(request["duration_seconds"], 1)
+            self.assertEqual(request["timeout_seconds"], 4)
+            self.assertNotIn("effective_test_policy", request)
+            with self.assertRaisesRegex(exporter.ExportError, "已知时间预算"):
+                self.normalize(dict(raw, timeout_seconds=2.25))
+            del raw["duration_seconds"]
+            with self.assertRaisesRegex(exporter.ExportError, "duration_seconds"):
+                self.normalize(raw)
+            inspected = exporter.normalize_request(raw, "inspect", self.project)
+            self.assertEqual(inspected["duration_seconds"], 0)
+            self.assertNotIn("effective_test_policy", inspected)
+
+    def test_skill_test_keeps_explicit_mode_and_generated_fields(self):
+        raw = self.skill_test_request()
+        with self.assertRaisesRegex(exporter.ExportError, "只适用于 capture"):
+            exporter.normalize_request(raw, "inspect", self.project)
+        for key, value in (("target", None), ("duration_seconds", 1), ("effective_test_policy", {})):
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(exporter.ExportError, key):
+                    self.normalize(dict(raw, **{key: value}))
+
+    def test_skill_test_cli_passes_normalized_policy_to_capture_transport(self):
+        raw = self.skill_test_request("ground", ground_location_cm=[-1, 2, 3], max_run_seconds=21)
+        request_path = self.root / "run.json"
+        request_path.write_text(json.dumps(raw), encoding="utf-8")
+        def transport(request, engine, png_size, stop_process):
+            self.assertEqual(request["test_intent"], raw["test_intent"])
+            self.assertEqual(request["effective_test_policy"]["ground_location_cm"], [-1, 2, 3])
+            self.assertEqual(request["timeout_seconds"], 21)
+            self.assertNotIn("duration_seconds", request)
+            return 1, {"status": "failed", "output_dir": None, "run_id": None, "errors": ["fixture"]}
+        stdout = io.StringIO()
+        with patch.object(exporter.skill_capture_output, "capture_session", side_effect=transport), contextlib.redirect_stdout(stdout):
+            self.assertEqual(exporter.main(["capture", "--request", str(request_path), "--project", str(self.project),
+                                            "--engine", str(self.project)]), 1)
+        self.assertNotIn("manifest_path", json.loads(stdout.getvalue()))
+
+    def test_invalid_skill_test_returns_json_without_launching_ue(self):
+        raw = self.skill_test_request(distance_cm=-1)
+        request_path = self.root / "bad-run.json"
+        exporter.write_json(request_path, raw)
+        stdout = io.StringIO()
+        with patch.object(exporter.subprocess, "Popen") as popen, contextlib.redirect_stdout(stdout):
+            code = exporter.main(["capture", "--request", str(request_path), "--project", str(self.project),
+                                  "--engine", str(self.project)])
+        popen.assert_not_called()
+        self.assertEqual(code, 1)
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["status"], "failed")
+        self.assertIsNone(result["output_dir"])
+        self.assertNotIn("manifest_path", result)
+        self.assertIn("test_intent.distance_cm", result["errors"][0])
 
     def test_defaults_are_filled_without_changing_ground_target(self):
         request = self.normalize()
@@ -147,6 +345,9 @@ class SpatialExportInputs(unittest.TestCase):
         manifest = exporter.finalize_manifest(output, request, "capture", "fixture", 0, [])
         self.assertEqual(manifest["status"], "partial")
         self.assertTrue(any("缺少 accepted request_return" in error for error in manifest["errors"]))
+
+
+from tools.tests.test_skill_capture_output import CaptureOutputTests
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ Runtime 管理角色级执行集合、单槽 latest-wins 意图和会话屏障�
 
 角色表现另走 `CharacterMovement -> CharacterAnimationStateComponent -> CharacterPresentation.lua -> CharacterAnimInstance -> ABP_Unarmed`；技能事件由 Lua 表现组件创建并绑定的 Router 转发，再按完整 token 播放/停止动作。`SkillLabSkills` 不依赖表现模块、不创建表现对象。公共 Lua facade 由 Skills 与 Presentation 按需私有依赖；Lua 不直接拥有 ASC、Actor 或动画求值。
 
-空间导出通过工作区 `tools/export_skill_spatial.py` 启动真实 `-game` 工程；仅带导出请求参数时，`USkillLabSpatialExportSubsystem` 在原 World 读取实际 Runtime/对象状态、订阅运行事实并采集 RHI PNG。工具模式跳过 TestArena 准备，保留场景障碍和原角色组装。其协议、文件和复现入口见空间导出工具模块。
+空间导出通过 `tools/export_skill_spatial.py` 启动真实 `-game -d3d11` 工程；`USkillLabSpatialExportSubsystem` 在原 World 读取 Runtime/对象状态、订阅事实、冻结四视图相机快照并采集 RHI PNG。正式技能请求仍走 `SubmitSkillRequest()`，测试请求的目标场景准备不引入 Runtime 专用准入。Capture 输出由 `skill_capture_output.py` 校验/发布，`skill_capture_projection.py` 生成 `result.md`、`spatial.json` 与 `run.json`，PNG 由 UE 写入 `frames/`。协议、文件和复现入口见[空间导出工具模块](Modules/SpatialDataExportTool.md)。
 
 ## 配置、资产和内容来源
 

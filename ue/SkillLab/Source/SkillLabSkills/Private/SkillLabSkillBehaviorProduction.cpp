@@ -7,6 +7,34 @@
 #include "HAL/PlatformTime.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+
+namespace
+{
+FString SpatialOffsetSpaceName(const ESkillLabSpatialOffsetSpace Value)
+{
+	switch (Value)
+	{
+	case ESkillLabSpatialOffsetSpace::Reference: return TEXT("reference");
+	case ESkillLabSpatialOffsetSpace::World: return TEXT("world");
+	case ESkillLabSpatialOffsetSpace::ExecutionDirection: return TEXT("execution_direction");
+	default: return TEXT("unknown");
+	}
+}
+
+FString SpatialDirectionName(const ESkillLabSpatialDirection Value)
+{
+	switch (Value)
+	{
+	case ESkillLabSpatialDirection::Reference: return TEXT("reference");
+	case ESkillLabSpatialDirection::World: return TEXT("world");
+	case ESkillLabSpatialDirection::ExecutionDirection: return TEXT("execution_direction");
+	default: return TEXT("unknown");
+	}
+}
+}
 
 bool USkillLabLuaSkillBehavior::ExecuteDeclaredAction(FPointExecution& Point)
 {
@@ -18,12 +46,15 @@ bool USkillLabLuaSkillBehavior::ExecuteDeclaredAction(FPointExecution& Point)
   FVector Start = GetSkillLabProjectileAimPoint(Runtime->GetOwner());
   FQuat SpatialRotation = FQuat::Identity;
   const auto* Spatial = Definition.SpatialDefinitions.FindByPredicate([](const auto& D) { return D.Object == ESkillLabSpatialObject::Projectile; });
+  FSkillLabSpatialResolvedReference ResolvedReference;
   if (Spatial)
   {
    const FVector Destination = IsValid(Selected) ? GetSkillLabProjectileAimPoint(Selected) : Request.TargetLocation;
    FTransform Placement; FString Error;
-   if (!FSkillLabSpatialTransform::Resolve(*Spatial, Runtime->GetOwner(), Selected, Request.RelatedActor.Get(), Request.TargetLocation,
-    Destination - Start, Placement, Error))
+   if (!FSkillLabSpatialTransform::ResolveReference(*Spatial, Runtime->GetOwner(), Selected, Request.RelatedActor.Get(),
+    Request.TargetLocation, ResolvedReference, Error)
+    || !FSkillLabSpatialTransform::Evaluate(ResolvedReference.WorldTransform, Destination - Start, Spatial->Offset,
+     Spatial->OffsetSpace, Spatial->Direction, Spatial->WorldDirection, Placement, Error))
    {
     UE_LOG(LogTemp, Error, TEXT("[SkillLabSpatial] Skill=%s Object=%s: %s"), *Definition.SkillId.ToString(), *Spatial->Name.ToString(), *Error);
     if (Production.Owner.IsValid() && Production.Owner->CanAcceptConfirmedCooldown(Production.Owner->ResourceOwner.Get()))
@@ -70,6 +101,64 @@ bool USkillLabLuaSkillBehavior::ExecuteDeclaredAction(FPointExecution& Point)
   Observation.SubmissionPointId = Production.Key.Point;
   Observation.ActorPath = Created->GetPathName();
   Observation.SpawnTransform = Created->GetActorTransform();
+  if (Spatial)
+  {
+   Observation.bHasSpatialDefinition = true;
+   Observation.bHasSpatialReference = true;
+   Observation.SpatialReferenceTransform = ResolvedReference.WorldTransform;
+   Observation.ReferenceIdentity = ResolvedReference.Component.IsValid()
+    ? ResolvedReference.Component->GetPathName() : (ResolvedReference.Actor.IsValid() ? ResolvedReference.Actor->GetPathName() : TEXT("request.target_location"));
+   Observation.ReferenceType = Spatial->Socket.IsNone() ? (Spatial->Source == ESkillLabSpatialSource::Ground ? TEXT("ground_point") : TEXT("actor_root"))
+    : (ResolvedReference.bIsBone ? TEXT("bone") : TEXT("socket"));
+   Observation.ReferenceSemantic = ResolvedReference.bIsBone ? TEXT("resolved bone world transform")
+    : !Spatial->Socket.IsNone() ? TEXT("resolved socket world transform")
+    : Spatial->Source == ESkillLabSpatialSource::Ground ? TEXT("request ground world point") : TEXT("selected reference actor root world transform");
+   Observation.ConfiguredOffset = Spatial->Offset;
+   Observation.OffsetSpace = SpatialOffsetSpaceName(Spatial->OffsetSpace);
+   Observation.DirectionSource = SpatialDirectionName(Spatial->Direction);
+   Observation.ConfiguredVisualRotation = Spatial->VisualRotation;
+   Observation.SpatialVisualScale = Spatial->VisualScale;
+  }
+  else
+  {
+   Observation.bHasSpatialReference = true;
+   Observation.SpatialReferenceTransform = FTransform(FQuat::Identity, Start);
+   Observation.ReferenceIdentity = Runtime->GetOwner() ? Runtime->GetOwner()->GetPathName() : FString();
+   Observation.ReferenceType = TEXT("source_aim_point");
+   Observation.ReferenceSemantic = TEXT("point returned by GetSkillLabProjectileAimPoint(caster); relative position uses world axes because no orientation offset is configured");
+  }
+  Observation.BaseVisualScale = Created->GetEffectiveBaseVisualScale();
+  if (const auto* Visual = Created->GetProjectileVisual())
+  {
+   Observation.bHasVisualTransform = true;
+   Observation.VisualTransform = Visual->GetComponentTransform();
+   Observation.ActualVisualScale = Visual->GetComponentScale();
+   Observation.CombinedVisualScale = Visual->GetRelativeScale3D().X;
+   if (const UStaticMesh* Mesh = Visual->GetStaticMesh())
+   {
+    Observation.VisualResourcePath = Mesh->GetPathName();
+    Observation.VisualResourceStatus = TEXT("loaded");
+    const FBox Bounds = Mesh->GetBoundingBox();
+    Observation.VisualResourceBoundsCenter = Bounds.GetCenter();
+    Observation.VisualResourceBoundsExtent = Bounds.GetExtent();
+    Observation.bHasVisualResourceBounds = Bounds.IsValid != 0;
+    if (Observation.bHasVisualResourceBounds)
+    {
+     Observation.VisualCenterWorld = Visual->GetComponentTransform().TransformPosition(Bounds.GetCenter());
+     Observation.bHasVisualCenterWorld = true;
+    }
+   }
+   else
+   {
+    Observation.VisualResourceStatus = TEXT("missing");
+   }
+  }
+  if (const auto* Collision = Created->GetCollisionShape())
+  {
+   Observation.bHasCollisionTransform = true;
+   Observation.CollisionTransform = Collision->GetComponentTransform();
+   Observation.CollisionRadiusCm = Collision->GetScaledSphereRadius();
+  }
   Observation.ObservationWorldTime = GetWorld()->GetTimeSeconds();
   Observation.ObservationWallTime = FPlatformTime::Seconds();
   FSkillLabSkillObservationBus::BroadcastProjectile(Observation);

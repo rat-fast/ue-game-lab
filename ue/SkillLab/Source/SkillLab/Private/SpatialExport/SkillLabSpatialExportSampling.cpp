@@ -21,6 +21,40 @@
 using namespace SkillLabSpatialExport;
 void USkillLabSpatialExportSubsystem::CaptureSample()
 {
+	if (bCaptureIPC)
+	{
+		DrainCaptureAsyncFrames(false);
+		const double NowWall = FPlatformTime::Seconds();
+		const double WorldTime = GetWorld()->GetTimeSeconds();
+		const double TimeFromRequest = bRequestAccepted ? WorldTime - RequestWorldTime : -FMath::Max(0.0, PreRequestStartWall - SessionStartWall);
+		if (CaptureBenchmarkLogsRemaining > 0 && CapturePreviousTickWall > 0.0)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[SpatialExport] benchmark sample thread=GameThread wall=%.6f sim=%.6f sim_dt=%.6f wall_dt=%.6f target_interval=%.6f sample_interval_error_ms=%.3f state=%d"),
+				NowWall - SessionStartWall, TimeFromRequest, WorldTime - CapturePreviousTickSim, NowWall - CapturePreviousTickWall, SampleInterval,
+				(CapturePreviousTickWall > 0.0 ? ((NowWall - CapturePreviousTickWall) - SampleInterval) * 1000.0 : 0.0), static_cast<int32>(State));
+		}
+		CapturePreviousTickWall = NowWall;
+		CapturePreviousTickSim = WorldTime;
+		if (bRequestAccepted)
+		{
+			if (!bCaptureObservationStarted) { CaptureObservationStart = TimeFromRequest; bCaptureObservationStarted = true; }
+			CaptureObservationEnd = TimeFromRequest;
+		}
+		bool bNeedPreEventRing = true;
+		for (const TSharedPtr<FJsonObject>& Event : CaptureTimeline)
+		{
+			const FString EventType = Event->GetStringField(TEXT("event_type"));
+			if (EventType == TEXT("target_hit") || EventType == TEXT("effect_applied") || EventType == TEXT("cast_cancelled") || EventType == TEXT("cast_failed"))
+			{
+				bNeedPreEventRing = false;
+				break;
+			}
+		}
+		if (bNeedPreEventRing && !FMath::IsNearlyEqual(CaptureLastCompositeWorldTime, WorldTime, 1e-9))
+			CaptureCompositeFrame(TimeFromRequest, FString(), FString(), 0.0);
+		CaptureScheduleFrames();
+		return;
+	}
 	TSharedRef<FJsonObject> Sample = MakeShared<FJsonObject>();
 	const double SampleWall = FPlatformTime::Seconds();
 	SampleIndex++;
@@ -59,12 +93,18 @@ void USkillLabSpatialExportSubsystem::CaptureSample()
 	LastSampleWorldTime = GetWorld()->GetTimeSeconds();
 	LastSampleWallTime = SampleWall;
 	TArray<TSharedPtr<FJsonValue>> Objects;
-	for (const TWeakObjectPtr<AActor>& Weak : {Caster, Target, RelatedActor})
+	TArray<TWeakObjectPtr<AActor>> SampleActors = {Caster, Target, RelatedActor};
+	SampleActors.Append(PreparedTargets);
+	TSet<FString> RecordedActorPaths;
+	for (const TWeakObjectPtr<AActor>& Weak : SampleActors)
 	{
 		if (AActor* Actor = Weak.Get())
 		{
+			const FString ActorPath = Actor->GetPathName();
+			if (RecordedActorPaths.Contains(ActorPath)) continue;
+			RecordedActorPaths.Add(ActorPath);
 			TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
-			Object->SetStringField(TEXT("path"), Actor->GetPathName());
+			Object->SetStringField(TEXT("path"), ActorPath);
 			Object->SetObjectField(TEXT("transform"), TransformJson(Actor->GetActorTransform()));
 			Objects.Add(MakeShared<FJsonValueObject>(Object));
 		}

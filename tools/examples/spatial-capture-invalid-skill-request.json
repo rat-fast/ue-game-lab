@@ -1,0 +1,10 @@
+{
+  "map": "/Game/SkillLab/L_SkillLab_NavTest",
+  "caster": {"player_index": 0},
+  "skill_id": "Skill_NotInCatalog",
+  "test_intent": {"target_category": "unit"},
+  "views": [{"id": "game", "type": "game"}],
+  "reference_queries": [],
+  "resolution": [1280, 720],
+  "markers": false
+}

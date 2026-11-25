@@ -2,56 +2,66 @@
 
 ## Module Responsibility
 
-工作区 Python CLI 编排一次 SkillLab 实际游戏世界的查询或技能释放采集；SkillLab Runtime 采集宿主读取 UE 进程内的有效配置、对象、事件、动画/空间状态并采集真实 RHI 场景图像。Python 管进程、请求和文件结果，UE 管真实运行事实；工具不另行执行技能规则或空间变换。
+工作区 Python CLI 驱动 SkillLab 实际游戏 World 的查询或技能 Capture。UE 的 `USkillLabSpatialExportSubsystem` 读取运行中的角色、技能、空间对象和事件，并采集四视图 PNG；Python 管请求协议、UE 进程、输出目录、facts 校验和最终文件发布。工具观察技能生产路径，不替换技能门控、空间求值、效果结算或表现生命周期。
 
 ## Code And Assets
 
-- 工作区入口：`tools/export_skill_spatial.py`；Python 单元测试：`tools/tests/test_export_skill_spatial.py`；请求样例：`tools/examples/spatial-inspect-request.json`、`tools/examples/spatial-capture-self-request.json`。
-- UE 会话宿主：`Source/SkillLab/Public/SkillLabSpatialExportSubsystem.h` 与 `Source/SkillLab/Private/SpatialExport/`。`USkillLabSpatialExportSubsystem` 是按本工具命令行参数启用的 `UTickableWorldSubsystem`，负责请求阶段、对象定位、事件订阅、采样、渲染读回和 receipt。
-- 运行观察接口分布在 `SkillLabSkills` 和 `SkillLabPresentation`：技能 Runtime 正式请求/事件、投射物创建与交付、空间参照解析、Montage/Notify 和反馈对象来源。导出会话只订阅观察，不替换门控、效果结算或表现执行。`SkillLab.Build.cs` 将 `SkillLabSkills`、`SkillLabPresentation`、`Json`、`RenderCore`、`RHI` 和 `ImageWrapper` 列为 `SkillLab` 模块的私有依赖。
-- `SkillLabTestCommandsComponent::InitializeForPawn` 在导出模式下跳过 TestArena 准备，避免该测试场隐藏 NavTest 障碍或生成训练目标。
-- 默认输出为 `Saved/SpatialExports/`；默认输出根目录设置为 `Saved/SpatialExportTool/settings.json`。这些都是生成/本机设置数据，不是技能运行配置。
+- CLI 入口：`tools/export_skill_spatial.py`。Capture IPC 生命周期、facts 校验、PNG 清点和发布：`tools/skill_capture_output.py`。已校验 facts 到 `spatial.json`、`run.json` 及精简 `result.md` 的投影：`tools/skill_capture_projection.py`。
+- Python 定向测试：`tools/tests/test_export_skill_spatial.py`、`tools/tests/test_skill_capture_output.py`。Capture 请求样例位于 `tools/examples/spatial-capture-*.json`。
+- UE 宿主位于 `Source/SkillLab/Public/SkillLabSpatialExportSubsystem.h` 与 `Source/SkillLab/Private/SpatialExport/`。`SkillLabSpatialExportSubsystem.cpp` 管会话、请求和测试场景准备；`SkillLabSpatialExportCapture.cpp` 管 Capture IPC、窗口、事件归属及 facts envelope；`SkillLabSpatialExportCaptureSpatial.cpp` 管空间观察与事实序列化；`SkillLabSpatialExportRendering.cpp` 冻结四视图相机、渲染诊断 pane、计算空间投影并采集图像。
+- Skills 与 Presentation 保有技能执行、空间变换和反馈对象的权威语义。Capture 的技能请求通过 `USkillLabSkillRuntimeComponent::SubmitSkillRequest()`；不新增 Runtime 专用技能准入路径。带 `test_intent` 的 Capture 会在导出会话中依现有测试策略准备测试目标/地面位置，再提交正式请求；该场景准备不改变 Runtime 的准入规则或技能生命周期。
+- 新 Capture IPC 不使用 `Saved/SpatialExports/` 的 legacy 设置/receipt 输出。`inspect` 和普通 legacy capture 仍保留原协议与入口。
 
 ## Runtime Entry
 
 从工作区根目录调用：
 
-```text
-python tools/export_skill_spatial.py inspect --request <请求JSON绝对路径> [--project <uproject绝对路径>] [--engine <UnrealEditor绝对路径>]
-python tools/export_skill_spatial.py capture --request <请求JSON绝对路径> [--project <uproject绝对路径>] [--engine <UnrealEditor绝对路径>]
-python tools/export_skill_spatial.py configure --output-root <绝对路径> --save-default [--project <uproject绝对路径>]
+```powershell
+python tools/export_skill_spatial.py inspect --request 'E:/agent/game/tools/examples/spatial-inspect-request.json' --engine 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
+python tools/export_skill_spatial.py capture --request 'E:/agent/game/tools/examples/spatial-capture-fireball-test-request.json' --engine 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
+python tools/export_skill_spatial.py capture --request 'E:/agent/game/tools/examples/spatial-capture-areaburst-test-request.json' --engine 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
+python -m unittest tools.tests.test_skill_capture_output tools.tests.test_export_skill_spatial -v
 ```
 
-`inspect` 启动请求指定的地图，定位指定施法者并导出其已授予技能、有效定义、模型和查询参照，不提交技能。`capture` 在同一真实 `-game` World 中通过 `USkillLabSkillRuntimeComponent::SubmitSkillRequest` 提交一次请求并采集；目标、关联对象和参照必须按请求精确提供，不自动挑选目标。`configure` 仅保存指定项目的默认输出根目录，不改技能定义。
+带 `test_intent` 的请求可不提供静态 `target` 或 `duration_seconds`。Capture 使用 `skill_capture_v1` 行协议；UE 发送身份后，Python 排他创建最终目录并应答，UE 发送事实和 PNG，Python 校验后发布结果。每个 run 目录由以下文件组成：
 
-每次查询或 capture 使用独立 `run_id` 目录。`manifest.json` 是读取入口，索引 `request.json`、`configuration.json`、`references.json`、`events.jsonl`、`samples.jsonl`、`frames/`、可选 `marked/`、`diagnostics.txt` 和 UE 阶段/回执文件；inspect 在 `not_generated` 中声明不会生成的事件、样本和图像文件。Capture 使用真实 RHI 场景透视读回；NullRHI 或没有有效 PNG 时不能报告 complete。详细请求字段和内部记录语义以 [Batch04-02 需求](../../Planning/CharacterPresentation/Batches/Batch04-OnDemandSpatialAdaptation/02-SpatialDataExportTools.md)及[实现/字段说明](../../ProgramWorkflow/CharacterPresentation/Batches/Batch04-OnDemandSpatialAdaptation/02-SpatialDataExportTools/ImplementationSummary.md)为准。
+- `result.md` 是精简默认摘要，带事件窗口关键帧链接和缺失/限制。
+- `spatial.json` 存有效空间/视觉配置、参照、对象和空间观察，以及可获得的诊断投影。
+- `run.json` 存请求、事件 timeline、effects、四视图/逐帧相机快照、窗口/帧索引、状态、限制和存储统计。
+- `frames/` 存 UE 真实 RHI 采集的复合 PNG。图像没有实际采集成功时不以复制帧补齐。
+
+`result.md` 是默认入口，细节按需从两个 JSON 读取。拒绝请求、缺失事实和不完整窗口按实际情况记录为 `failed`/`partial`，不得补造坐标、对象或图像。目录位于 `Docs/ArtWorkflow/SkillCaptures/<safe character>/<safe skill>/<run_id>/`。
 
 ## Runtime Flow
 
-Python 校验输入、建立唯一输出目录并启动本次 UE 进程。`USkillLabSpatialExportSubsystem` 只在 `Game` World 且启动参数 `-SkillLabSpatialExportRequest`、`-SkillLabSpatialExportOutput`、`-SkillLabSpatialExportMode` 齐备时启用；World BeginPlay 后注册 World tick-end 推进入口。子系统等待原有角色、技能 Runtime 初始化与 warmup；解析玩家索引或精确关卡 Actor 路径，按 Runtime 授予表和 Provider 已接受定义查询内容。Capture 在正式请求前订阅同一 Runtime/施法者的技能、投射物、反馈和 Notify 观察，再调用正式请求入口并继续采样到请求时长结束。UE 写 receipt 并请求退出；Python 等待进程结束，超时才收束本次进程树，随后校验材料并发布 manifest。
+`export_skill_spatial.py` 标准化输入并在真实 `-game -d3d11` UE 子进程启动 Capture。UE 在实际 Game World 解析请求角色后完成 `identity_ready` 握手；Python 创建最终目录并回复 `output_directory_ready`。UE 订阅当前 World 中匹配 Runtime generation、RequestId 和 CastId 的运行观察，按事件窗口冻结采样帧、四视图相机元数据和空间投影，异步写入 PNG 并发送 facts。Python 校验事实、PNG 文件清单、事件/帧引用和字节统计，再调用 `skill_capture_projection.py` 生成两个 JSON 和 `result.md`。
 
-每个 run 独立关联 Runtime generation、请求、Cast、Submission 和对象来源。投射物创建事实在 `ConfirmDelivery` 开碰撞之前记录，以免同步 overlap 丢失；反馈和投射物另记录创建/移除或采集结束状态。多视角在同一游戏线程状态下冻结并同步 RHI 读回；骨骼 finalized 帧及读回关联按实际可取得字段记录，GPU 自身帧号不作虚构。
+请求仍通过正式 `SubmitSkillRequest()`。Capture 测试目标准备只服务请求中明确的测试意图，不授予临时技能、不绕过未授予技能的正式拒绝，也不改变 Cast、Notify、费用/冷却提交、目标查询、效果或清理生命周期。
 
 ## Current Behavior
 
-CLI 返回 `complete`、`partial`、`failed`，对应退出码 0、2、1；stdout 最后一条机器 JSON 给出 run 与 manifest 路径。UE 阶段文件用于定位启动/采集失败。Manifest 发布前校验索引到的配置、引用、JSONL 和 PNG；失败保留可用材料并列出错误/限制。重复执行创建新目录，不覆盖已有结果。
-
-独立 Review 已确认 R1—R9 原实现问题修复，包括工具模式 TestArena 隔离、对象来源/代际过滤、对象寿命快照、参照查询语义、请求前时间、Notify 同步清理、失败协议和字段说明。R2 的旧代际 Notify 被过滤由 `SkillLab.SpatialExport.AnimationNotifyGeneration` 定向自动化覆盖。对应实现和证据见 [Batch04-02 实现摘要](../../ProgramWorkflow/CharacterPresentation/Batches/Batch04-OnDemandSpatialAdaptation/02-SpatialDataExportTools/ImplementationSummary.md) 与 [独立 Review](../../ProgramWorkflow/CharacterPresentation/Batches/Batch04-OnDemandSpatialAdaptation/02-SpatialDataExportTools/Review.md)。
+- UE 空间观察记录投射物生成、目标选择、命中、效果和相关反馈对象可取得的实际位置、参照、视觉资源/尺寸/比例、事件身份和取值时刻。不存在的事实保持缺失，不用默认零值充当坐标。
+- Capture 将玩家视角与 front/side/top 三个正交诊断视图合成为 1280×720 图像。`run.json` 为每帧记录相机变换、pane、坐标轴和正交尺度。诊断 pane 可显示轴向、100 cm 标尺及与该帧空间观察关联的对象位置标记；诊断投影记录对象屏幕坐标、同刻帧和视图。玩家 pane 不绘制诊断标记。
+- 按用户已确认的画面约束，不显示角色中心、投射物发射点中心、对象连接线或 Actor 名称。AreaBurst 的实际目标空间观察标记可以保留。`spatial.json` 中的数值参照事实不依赖截图叠加标记存在。
+- 同刻多个事件可归属同一窗口/帧；投影关联保留事件 ID、对象、帧和诊断视图。只有实际同刻可投影时才记入对应帧，越界或没有有效 PNG/事实则按校验结果说明。
+- 状态 `complete` 表示协议和所记录输出完整，不代表技能视觉、策划或整体体验验收通过。
 
 ## Current Responsibilities And Evolution Boundaries
 
-Python 负责外部 CLI、进程期限、输出目录/设置和结果完整性检查；UE 子系统负责当前 World 内的精确查询、权威请求和运行事实、空间/动画采样与真实渲染。Skills/Presentation 只暴露窄观察能力，仍拥有各自业务生命周期。不要将 Probe 的自动选敌/移场、测试场假人、PreviewScene 或磁盘配置解析当成实际 capture 的替代路径。
-
-请求字段、文件角色和状态语义由 Batch04-02 Planning 定义；本模块文档记录当前代码入口，不冻结内部实现类作为长期 API。若工具未来覆盖其他项目，该项目必须实现兼容的运行侧宿主；Python 的 `--project` 路径参数本身不意味着任意项目都可采集。
+Python 默认修改入口是三个 CLI/协议模块与对应测试；UE 实际观察和相机渲染入口在 `Source/SkillLab/Private/SpatialExport/`。Skills/Presentation 继续拥有正式技能请求、变换、事件与表现对象生命周期。扩展事实时从生产调用点提供来源，再让 UE Capture 固定同刻数据，Python 投影和校验对应的序列化结果。文件契约以当前需求和真实产物为准，不把内部文件划分冻结为永久 API。
 
 ## Verification
 
-重建实际工程及测试入口见 [TestAndVerification](TestAndVerification.md#空间数据导出工具)。已记录实际 SkillLabEditor Win64 Development 构建、9 项 Python 测试、6 项既有 Skills/Presentation 定向自动化及 R2 专项自动化通过；真实 RHI inspect、Mend 双视角标记 capture 和 AreaBurst 地面 capture 的范围与 manifest 位置见实现摘要。本文维护时未重跑构建、测试或游戏。
+从工作区根目录可运行上方 Python 定向测试。UE 当前自动化名为 `SkillLab.SpatialExport.CaptureFactsProjection`、`SkillLab.SpatialExport.ScenarioPreparation` 和 `SkillLab.SpatialExport.AnimationNotifyGeneration`；UE 5.8 Development 构建及 CaptureFactsProjection/ScenarioPreparation 的复现命令见 [TestAndVerification](TestAndVerification.md#空间数据导出工具)。
+
+实现交接报告的最新 Review 运行记录为 AreaBurst `20261125T232809-83959165`、Fireball `20261125T232959-e2fbf397`，以及 ground `20261125T231506-179e4cef`、拒绝 `20261125T231542-256dc4b7` 和握手前缺失 Actor `20261125T231613-87ee36d3` 场景，摘要见 [HeadlessSkillActivation 实现摘要](../../ProgramWorkflow/SkillSystem/Batches/HeadlessSkillActivation/ImplementationSummary.md)。当前 checkout 的 Capture 输出树未包含这些 11 月 25 日目录，不能从这里直接复核其 PNG/JSON。当前可读取的较新 DX11 Fireball run 为 `20261126T040534-94fdd9df`，状态 `complete`，记录 9 个事件、1 条效果、3 个空间观察、release/impact 各 7/7 帧，目录 17 个文件、10,971,839 bytes；它使用当时有效配置的空间偏移 `[40,10,55] cm`。这只作为当前可访问的运行事实，不替代缺失的 AreaBurst 输出目录或规划验收。
 
 ## Current Limitations
 
-完整需求的所有场景尚未端到端覆盖。有效单位目标下的 Fireball 投射物/碰撞、BurningBuff 独立寿命、RelatedActor、其他角色复用以及超时、无 RHI、引擎异常退出等运行证据仍有缺口；AreaBurst `AreaEmpty` 只证明空区域请求和采集链。不要将自动化或单次工具 `complete` 提升为技能命中、所有场景或美术验收结论。
+- 当前 checkout 没有 11 月 25 日 AreaBurst/Fireball 最终 run 目录，仅有实现摘要中的运行记录；摘要所列其他缺失/拒绝运行也需从交接记录核对。
+- 当前可访问的 11 月 26 日 run 未覆盖 AreaBurst 多目标截图。没有独立终态 Capture 证明正式 Cast 已受理但运行时未生成空间对象；`AreaEmpty`、请求拒绝和握手前失败都不能替代。
+- DX11 同步 GPU readback 没有可用的 GPU execution timestamp。现有运行不构成其他 GPU、地图或负载下的性能承诺，也不等同于策划验收。
 
 ## Extension Directions
 
-增加输出字段或新运行观察时，优先沿现有 Runtime/Presentation 的事实来源扩展窄接口，并同步更新本模块的字段入口和 `TestAndVerification` 的复现方式。保持外部 JSON 和文件读取契约由 Planning/任务需求维护。
+当 facts、图像或输出角色变化时，保持来源、对象/事件/帧关联和失败缺失语义一起更新，并同步定向自动化与本模块、测试验证文档。不要把工具侧测试准备扩展成 Runtime 专用准入或改写正式技能生命周期。

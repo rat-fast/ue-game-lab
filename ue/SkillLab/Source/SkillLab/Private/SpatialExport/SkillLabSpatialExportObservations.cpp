@@ -22,8 +22,9 @@
 using namespace SkillLabSpatialExport;
 void USkillLabSpatialExportSubsystem::RecordSkillEvent(const FSkillLabSkillResult& Event)
 {
+	// Projectile settlement clears SourceActor, while its Runtime/Cast token remains authoritative.
 	if (!Request.IsValid() || Event.SkillId != FName(*Request->GetStringField(TEXT("skill_id")))
-		|| Event.SourceActor != Caster.Get() || Event.CastToken.Runtime != Runtime
+		|| (Event.SourceActor && Event.SourceActor != Caster.Get()) || Event.CastToken.Runtime != Runtime
 		|| Event.CastToken.RuntimeGeneration != Runtime->GetRuntimeGeneration()) return;
 	if (bSubmittingRequest && RequestId == 0 && Event.Event == ESkillLabSkillEvent::Started && Event.RequestId > 0)
 	{
@@ -41,6 +42,10 @@ void USkillLabSpatialExportSubsystem::RecordSkillEvent(const FSkillLabSkillResul
 	Json->SetNumberField(TEXT("cast_id"), Event.CastId);
 	Json->SetNumberField(TEXT("runtime_generation"), static_cast<double>(Event.CastToken.RuntimeGeneration));
 	Json->SetBoolField(TEXT("released"), Event.bHasReleased);
+	Json->SetBoolField(TEXT("cost_committed"), Event.bCostCommitted);
+	Json->SetNumberField(TEXT("caster_energy"), Runtime.IsValid() ? Runtime->GetEnergyValue() : 0.0f);
+	Json->SetNumberField(TEXT("caster_available_energy"), Runtime.IsValid() ? Runtime->GetAvailableEnergyValue() : 0.0f);
+	Json->SetNumberField(TEXT("skill_cooldown_remaining"), Runtime.IsValid() ? Runtime->GetCooldownRemaining(Event.SkillId) : 0.0f);
 	Json->SetStringField(TEXT("reason"), Event.Reason.ToString());
 	Json->SetNumberField(TEXT("world_time_seconds"), GetWorld()->GetTimeSeconds());
 	Json->SetNumberField(TEXT("since_request_world_seconds"), RequestId > 0 ? GetWorld()->GetTimeSeconds() - RequestWorldTime : 0.0);
@@ -58,6 +63,11 @@ void USkillLabSpatialExportSubsystem::RecordSkillEvent(const FSkillLabSkillResul
 	Json->SetStringField(TEXT("effect_instance_id"), Event.EffectInstanceId.ToString());
 	Json->SetBoolField(TEXT("effect_applied"), Event.bEffectApplied);
 	Json->SetNumberField(TEXT("actual_amount"), Event.ActualAmount);
+	Json->SetNumberField(TEXT("requested_amount"), Event.RequestedAmount);
+	Json->SetNumberField(TEXT("health_before"), Event.HealthBefore);
+	Json->SetNumberField(TEXT("health_after"), Event.HealthAfter);
+	Json->SetNumberField(TEXT("target_unit_id"), Event.TargetUnitId);
+	Json->SetStringField(TEXT("effect"), UEnum::GetValueAsString(Event.Effect));
 	Json->SetNumberField(TEXT("visual_radius_cm"), Event.VisualRadius);
 	Json->SetStringField(TEXT("target_path"), Event.TargetActor ? Event.TargetActor->GetPathName() : FString());
 	Json->SetObjectField(TEXT("target_location"), TransformJson(FTransform(Event.TargetLocation)));
@@ -81,6 +91,13 @@ void USkillLabSpatialExportSubsystem::RecordSkillEvent(const FSkillLabSkillResul
 		}
 	}
 	AppendJsonLine(TEXT("events.jsonl"), Json);
+	if (bCaptureIPC) RecordCaptureSkillEvent(Event);
+	if (Event.Event == ESkillLabSkillEvent::Completed || Event.Event == ESkillLabSkillEvent::Cancelled)
+	{
+		bCastTerminalObserved = true;
+		CastTerminalWallTime = FPlatformTime::Seconds();
+		SetPhase(Event.Event == ESkillLabSkillEvent::Completed ? TEXT("cast_completed") : TEXT("cast_cancelled"));
+	}
 }
 
 void USkillLabSpatialExportSubsystem::RecordProjectile(const FSkillLabProjectileObservation& Observation)
@@ -156,6 +173,7 @@ void USkillLabSpatialExportSubsystem::RecordProjectile(const FSkillLabProjectile
 	Json->SetNumberField(TEXT("since_request_world_seconds"), Observation.ObservationWorldTime - RequestWorldTime);
 	Json->SetNumberField(TEXT("since_request_wall_seconds"), Observation.ObservationWallTime - RequestWallTime);
 	AppendJsonLine(TEXT("events.jsonl"), Json);
+	if (bCaptureIPC) RecordCaptureProjectile(Observation);
 }
 
 void USkillLabSpatialExportSubsystem::RecordFeedbackObservation(const FSkillLabFeedbackObservation& Observation)
@@ -171,6 +189,43 @@ void USkillLabSpatialExportSubsystem::RecordFeedbackObservation(const FSkillLabF
 		if (!ObservedFeedbackActors.Contains(Actor)) ObservedFeedbackActors.Add(Actor);
 		ObservedFeedbackSubmissionIds.Add(Actor, SubmissionId);
 		ObservedFeedbackPaths.Add(Actor, Actor->GetPathName());
+		if (bCaptureIPC && !Actor->GetObservedBindingName().IsNone())
+		{
+			const FString ObservedEvent = Actor->GetObservedEventName().ToString();
+			FString ExpectedType;
+			ESkillLabSkillEvent EventKind = ESkillLabSkillEvent::Completed;
+			if (ObservedEvent.Contains(TEXT("TargetSelected"))) { ExpectedType = TEXT("target_selected"); EventKind = ESkillLabSkillEvent::TargetSelected; }
+			else if (ObservedEvent.Contains(TEXT("Hit"))) { ExpectedType = TEXT("target_hit"); EventKind = ESkillLabSkillEvent::Hit; }
+			else if (ObservedEvent.Contains(TEXT("EffectApplied"))) { ExpectedType = TEXT("effect_applied"); EventKind = ESkillLabSkillEvent::EffectApplied; }
+			else if (ObservedEvent.Contains(TEXT("BuffApplied"))) { ExpectedType = TEXT("effect_applied"); EventKind = ESkillLabSkillEvent::BuffApplied; }
+			if (!ExpectedType.IsEmpty())
+			{
+				for (const TSharedPtr<FJsonObject>& EventRecord : CaptureTimeline)
+				{
+					if (EventRecord->GetStringField(TEXT("event_type")) != ExpectedType
+						|| EventRecord->GetNumberField(TEXT("request_id")) != Actor->GetObservedRequestId()
+						|| EventRecord->GetNumberField(TEXT("cast_id")) != Actor->GetObservedCastId()) continue;
+					const FString EventId = EventRecord->GetStringField(TEXT("event_id"));
+					const bool bAlreadyRecorded = CaptureSpatialObservations.ContainsByPredicate([&](const TSharedPtr<FJsonObject>& Spatial)
+					{
+						FString ExistingEvent, ExistingObject;
+						return Spatial.IsValid() && Spatial->TryGetStringField(TEXT("event_id"), ExistingEvent)
+							&& Spatial->TryGetStringField(TEXT("object_id"), ExistingObject)
+							&& ExistingEvent == EventId && ExistingObject == Actor->GetPathName();
+					});
+					if (bAlreadyRecorded) break;
+					FSkillLabSkillResult Context;
+					Context.Event = EventKind; Context.bSuccess = true; Context.bEffectApplied = EventKind == ESkillLabSkillEvent::EffectApplied || EventKind == ESkillLabSkillEvent::BuffApplied;
+					Context.RequestId = Actor->GetObservedRequestId(); Context.CastId = Actor->GetObservedCastId();
+					Context.SourceActor = Actor->GetObservedSourceActor(); Context.TargetActor = Actor->GetObservedTargetActor();
+					Context.RelatedActor = Actor->GetObservedRelatedActor();
+					if (Actor->HasObservedTargetLocation()) Context.TargetLocation = Actor->GetObservedTargetLocation();
+					RecordCaptureSpatialFeedbackActor(Actor, Context, EventId, EventRecord->GetNumberField(TEXT("time_from_request_seconds")));
+					CaptureEnsureWindow(EventId, ExpectedType, EventRecord->GetNumberField(TEXT("time_from_request_seconds")));
+					break;
+				}
+			}
+		}
 	}
 	if (Observation.Event == TEXT("feedback_removed") && SubmissionId.IsValid()) RemovedFeedbackIds.Add(SubmissionId);
 	if (Observation.Event == TEXT("feedback_removed")) RemovedFeedbackPaths.Add(Actor->GetPathName());
@@ -242,5 +297,6 @@ void USkillLabSpatialExportSubsystem::RecordAnimationNotify(const FSkillLabCastE
 	Json->SetNumberField(TEXT("since_request_world_seconds"), GetWorld()->GetTimeSeconds() - RequestWorldTime);
 	Json->SetNumberField(TEXT("since_request_wall_seconds"), FPlatformTime::Seconds() - RequestWallTime);
 	AppendJsonLine(TEXT("events.jsonl"), Json);
+	if (bCaptureIPC) RecordCaptureAnimationNotify(Token, Animation, EventTag, bStateEnd, bForwarded);
 }
 

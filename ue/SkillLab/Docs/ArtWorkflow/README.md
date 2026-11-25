@@ -23,6 +23,12 @@ ArtWorkflow/
    └─ Incomplete/                         # 中断或产物不完整
 ```
 
+## SkillCaptures
+
+`SkillCaptures/<character>/<skill>/<run>/` 保存一次真实技能运行。每个 run 的 `result.md` 是 AI/人类唯一默认必读入口；它总结身份、状态、关键结果、缺失限制和证据链接。`details/` 将请求身份、有效参数、事件、效果、空间数据、视图/帧索引、质量/存储拆开，按当前问题选择读取，不默认全文加载。`frames/` 保存同步四视图图片：先看摘要链接的事件锚点图，再按需查看该窗口前后帧。历史 run 若仍有单文件 `capture.json`，按原格式读取即可。
+
+Capture `complete` 表示约定采集链完整，不表示技能命中或美术表现通过。当前 Capture 输出字段和读取约定见[Capture 输出与 AI 读取需求](../Planning/SkillSystem/Batches/HeadlessSkillActivation/05-CaptureOutputAndAIReading.md)；工具运行事实见[空间数据导出工具模块](../ProjectContext/Modules/SpatialDataExportTool.md)。
+
 ## 归档规则
 
 - 资产完整 UE 对象路径是唯一主键；目录名取对象名，不使用技能名。

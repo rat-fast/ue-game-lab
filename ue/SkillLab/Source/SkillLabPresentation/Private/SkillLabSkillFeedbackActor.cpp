@@ -150,6 +150,9 @@ void ASkillLabSkillFeedbackActor::SetObservationSource(const FSkillLabSkillResul
 	ObservedBindingName = BindingName;
 	ObservedSourceActor = Result.SourceActor;
 	ObservedTargetActor = Result.TargetActor;
+	ObservedRelatedActor = Result.RelatedActor;
+	ObservedTargetLocation = Result.TargetLocation;
+	bHasObservedTargetLocation = Result.Event == ESkillLabSkillEvent::TargetSelected || IsValid(Result.TargetActor);
 	ObservedRequestId = Result.RequestId;
 	ObservedCastId = Result.CastId;
 	ObservedCastToken = Result.CastToken;

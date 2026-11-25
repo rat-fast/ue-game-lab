@@ -24,6 +24,16 @@ void USkillLabSpatialExportSubsystem::WriteConfigurationAndReferences()
 	Configuration->SetStringField(TEXT("engine_version"), FEngineVersion::Current().ToString());
 	Configuration->SetStringField(TEXT("catalog_source_fingerprint"), FSkillLabSkillDefinitionProvider::GetAcceptedCatalogSourceFingerprint());
 	Configuration->SetStringField(TEXT("catalog_source_path"), FPaths::Combine(FPaths::ProjectConfigDir(), TEXT("SkillDefinitions.json")));
+	if (bTestMode)
+	{
+		for (const TCHAR* Field : {TEXT("test_intent"), TEXT("effective_test_policy"), TEXT("timeout_seconds")})
+			if (const TSharedPtr<FJsonValue>* Value = Request->Values.Find(Field)) Configuration->SetField(Field, *Value);
+		TSharedRef<FJsonObject> TestPreparation = MakeShared<FJsonObject>();
+		TestPreparation->SetStringField(TEXT("status"), TEXT("prepared"));
+		TestPreparation->SetStringField(TEXT("target_category"), TestTargetCategory);
+		TestPreparation->SetNumberField(TEXT("target_count"), PreparedTargets.Num());
+		Configuration->SetObjectField(TEXT("test_preparation"), TestPreparation);
+	}
 	TSharedRef<FJsonObject> RuntimeIdentity = MakeShared<FJsonObject>();
 	RuntimeIdentity->SetStringField(TEXT("actor_path"), Caster.IsValid() ? Caster->GetPathName() : FString());
 	RuntimeIdentity->SetStringField(TEXT("runtime_component_path"), Runtime.IsValid() ? Runtime->GetPathName() : FString());
@@ -144,6 +154,7 @@ void USkillLabSpatialExportSubsystem::WriteConfigurationAndReferences()
 	}
 	TArray<TSharedPtr<FJsonValue>> Actors;
 	TArray<TWeakObjectPtr<AActor>> SubjectActors{Caster, Target, RelatedActor};
+	SubjectActors.Append(PreparedTargets);
 	for (int32 SubjectIndex = 0; SubjectIndex < SubjectActors.Num(); ++SubjectIndex)
 	{
 		AActor* Actor = SubjectActors[SubjectIndex].Get();
@@ -203,5 +214,6 @@ void USkillLabSpatialExportSubsystem::WriteConfigurationAndReferences()
 	{ bConfigurationWriteFailed = true; Errors.AddUnique(TEXT("failed to write references.json")); }
 	if (Mode == TEXT("capture") && !FFileHelper::SaveStringToFile(TEXT(""), *FPaths::Combine(OutputDirectory, TEXT("events.jsonl"))))
 	{ bConfigurationWriteFailed = true; Errors.AddUnique(TEXT("failed to initialize events.jsonl")); }
+	if (bTestMode && Mode == TEXT("capture")) RecordPreparedTargets();
 }
 

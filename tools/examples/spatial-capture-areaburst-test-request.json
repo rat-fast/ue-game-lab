@@ -1,0 +1,10 @@
+{
+  "map": "/Game/SkillLab/L_SkillLab_NavTest",
+  "caster": {"player_index": 0},
+  "skill_id": "Skill_AreaBurst",
+  "test_intent": {"target_category": "ground", "target_count": 3, "intent": "核验 AreaBurst 地面参照、空间标记和三个目标效果归属"},
+  "views": [{"id": "game", "type": "game"}],
+  "reference_queries": [],
+  "resolution": [1280, 720],
+  "markers": false
+}

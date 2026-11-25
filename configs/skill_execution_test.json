@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "unit_target": {
+    "forward_range_ratio": 0.8
+  },
+  "ground_target": {
+    "forward_range_ratio": 0.8
+  },
+  "area_targets": {
+    "default_count": 3,
+    "radius_ratio": 0.5
+  },
+  "observation": {
+    "post_cast_seconds": 10,
+    "max_run_seconds": 120
+  }
+}

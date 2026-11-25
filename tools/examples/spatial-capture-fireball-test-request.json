@@ -1,0 +1,10 @@
+{
+  "map": "/Game/SkillLab/L_SkillLab_NavTest",
+  "caster": {"player_index": 0},
+  "skill_id": "Skill_Fireball",
+  "test_intent": {"target_category": "unit", "intent": "核验 Fireball 生成参照、空间偏移和四视图尺度证据"},
+  "views": [{"id": "game", "type": "game"}],
+  "reference_queries": [],
+  "resolution": [1280, 720],
+  "markers": false
+}
