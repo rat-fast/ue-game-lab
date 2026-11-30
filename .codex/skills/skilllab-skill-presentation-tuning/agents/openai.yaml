@@ -1,0 +1,4 @@
+interface:
+  display_name: "SkillLab 技能表现调优"
+  short_description: "基于动作观察与真实游戏采集调优并验证技能表现配置任务"
+  default_prompt: "Use $skilllab-skill-presentation-tuning to inspect and tune the specified SkillLab skill presentation configuration using action observations and real game captures."
