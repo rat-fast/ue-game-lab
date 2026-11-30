@@ -320,32 +320,9 @@ void USkillLabSpatialExportSubsystem::CaptureEnsureWindow(const FString& AnchorE
 	// timeline, while the frame keeps the first authoritative anchor event.
 	if (const TArray<double>* Scheduled = CaptureWindowScheduledTimes.Find(OwnerWindowId))
 		for (const double Existing : *Scheduled)
-			if (FMath::IsNearlyEqual(Existing, AnchorTime, 1e-5))
+			if (FMath::IsNearlyEqual(Existing, AnchorTime, 1e-6))
 			{
-				const bool bSameTimestampHasProjection = CaptureSpatialObservations.ContainsByPredicate([&](const TSharedPtr<FJsonObject>& Spatial)
-				{
-					FString SpatialEventId;
-					const TArray<TSharedPtr<FJsonValue>>* Projections = nullptr;
-					return Spatial.IsValid() && Spatial->TryGetStringField(TEXT("event_id"), SpatialEventId)
-						&& SpatialEventId != AnchorEventId
-						&& FMath::IsNearlyEqual(Spatial->GetNumberField(TEXT("time_from_request_seconds")), AnchorTime, 1e-6)
-						&& Spatial->TryGetArrayField(TEXT("diagnostic_projections"), Projections)
-						&& Projections && !Projections->IsEmpty();
-				});
-				if (!bSameTimestampHasProjection)
-				{
-					const bool bHasSpatialWithoutProjection = CaptureSpatialObservations.ContainsByPredicate([&](const TSharedPtr<FJsonObject>& Spatial)
-					{
-						FString SpatialEventId;
-						const TArray<TSharedPtr<FJsonValue>>* Projections = nullptr;
-						return Spatial.IsValid() && Spatial->TryGetStringField(TEXT("event_id"), SpatialEventId)
-							&& SpatialEventId == AnchorEventId
-							&& Spatial->TryGetArrayField(TEXT("diagnostic_projections"), Projections)
-							&& Projections && Projections->IsEmpty();
-					});
-					if (bHasSpatialWithoutProjection)
-						CaptureLimitations.AddUnique(TEXT("同刻帧已在空间对象登记前采样，该对象没有同帧诊断投影"));
-				}
+				CaptureLateAnchorEventIds.FindOrAdd(FMath::RoundToInt64(Existing * 1000000.0)).AddUnique(AnchorEventId);
 				return;
 			}
 	// Preserve pre-event frames from the bounded in-memory ring. Freeze the event
@@ -354,7 +331,8 @@ void USkillLabSpatialExportSubsystem::CaptureEnsureWindow(const FString& AnchorE
 	for (int32 Index = 0; Index < CaptureRingTimes.Num(); ++Index)
 		if (CaptureRingTimes[Index] >= OwnerStart - 1e-5 && CaptureRingTimes[Index] < AnchorTime - 1e-5)
 			CaptureQueueCompositeFrame(CaptureRingImages[Index], CaptureRingTimes[Index], FString(), OwnerWindowId,
-				CaptureRingTimes[Index] - OwnerAnchor, CaptureRingCameraMetadata.IsValidIndex(Index) ? CaptureRingCameraMetadata[Index] : nullptr);
+				CaptureRingTimes[Index] - OwnerAnchor, CaptureRingCameraMetadata.IsValidIndex(Index) ? CaptureRingCameraMetadata[Index] : nullptr,
+				{}, &CaptureRingSpatialStates[Index]);
 	FCapturePendingAnchor& PendingAnchor = CapturePendingAnchors.AddDefaulted_GetRef();
 	PendingAnchor.TimeFromRequest = AnchorTime;
 	PendingAnchor.EventId = AnchorEventId;
@@ -553,24 +531,13 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSkillEvent(const FSkillLabSki
 			Effect->SetNumberField(TEXT("time_from_request_seconds"), Time); CaptureEffects.Add(Effect);
 		}
 	}
-	for (const TWeakObjectPtr<ASkillLabSkillFeedbackActor>& Feedback : ObservedFeedbackActors)
+	if (bTargetEvent)
 	{
-		ASkillLabSkillFeedbackActor* Actor = Feedback.Get();
-		if (!IsValid(Actor) || Actor->GetObservedRequestId() != Event.RequestId || Actor->GetObservedCastId() != Event.CastId
-			|| Actor->GetObservedBindingName().IsNone()) continue;
-		const FString ObservedEvent = Actor->GetObservedEventName().ToString();
-		const bool bMatchesType = (Type == TEXT("target_selected") && ObservedEvent.Contains(TEXT("TargetSelected")))
-			|| (Type == TEXT("target_hit") && ObservedEvent.Contains(TEXT("Hit")))
-			|| (Type == TEXT("effect_applied") && (ObservedEvent.Contains(TEXT("EffectApplied")) || ObservedEvent.Contains(TEXT("BuffApplied"))));
-		if (!bMatchesType) continue;
-		const bool bAlreadyRecorded = CaptureSpatialObservations.ContainsByPredicate([&](const TSharedPtr<FJsonObject>& Spatial)
-		{
-			FString ExistingEvent, ExistingObject;
-			return Spatial.IsValid() && Spatial->TryGetStringField(TEXT("event_id"), ExistingEvent)
-				&& Spatial->TryGetStringField(TEXT("object_id"), ExistingObject)
-				&& ExistingEvent == Id && ExistingObject == Actor->GetPathName();
-		});
-		if (!bAlreadyRecorded) RecordCaptureSpatialFeedbackActor(Actor, Event, Id, Time);
+		CaptureFeedbackEvents.Add({Id, Event.Event, Event.RequestId, Event.CastId,
+			FObjectKey(ResolveCaptureTargetActor(Event)), Event.TargetLocation, Event.SubmissionKey, Event.EffectInstanceId, Time});
+		for (auto& Pair : CaptureFeedbackPlacements)
+			if (ASkillLabSkillFeedbackActor* Actor = Pair.Key.Get())
+				MatchCaptureFeedbackPlacement(*Actor, Pair.Value);
 	}
 	if (Type == TEXT("submission_committed"))
 	{
@@ -679,6 +646,7 @@ void USkillLabSpatialExportSubsystem::SendCaptureFacts(const bool bComplete)
 	if (!bCaptureIPC || bCaptureFactsSent || !bCaptureOutputDirectoryReady) return;
 	DrainCaptureAsyncFrames(true);
 	CaptureFinalizeWindows();
+	FinalizeCaptureFrameSpatialSamples();
 	LogCaptureBenchmarkSummary();
 	if (!Errors.IsEmpty())
 	{

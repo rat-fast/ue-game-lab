@@ -1,0 +1,2642 @@
+{
+  "schema_version": 1,
+  "run_id": "20261130T213858-9351c005",
+  "effective_spatial_visual_configuration": [
+    {
+      "name": "spatial_tempSpatialProjectile_offset_cm",
+      "label": "tempSpatialProjectile 空间偏移",
+      "value": [
+        40,
+        10,
+        55
+      ],
+      "unit": "cm",
+      "meaning": "本次执行实际使用的 spatial object=0/event=Release 空间定义偏移，offset_space=0",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialProjectile_offset_space",
+      "label": "空间偏移坐标空间",
+      "value": "reference",
+      "unit": null,
+      "meaning": "本次求值采用的偏移坐标空间",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialProjectile_direction_source",
+      "label": "空间方向来源",
+      "value": "execution_direction",
+      "unit": null,
+      "meaning": "本次求值采用的方向来源",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialProjectile_visual_rotation_deg",
+      "label": "视觉旋转修正",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "unit": "degree",
+      "meaning": "空间对象视觉组件的相对旋转修正",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialProjectile_visual_scale",
+      "label": "空间对象视觉比例",
+      "value": 0.5,
+      "unit": "ratio",
+      "meaning": "空间对象定义应用的视觉比例因子",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "projectile_visual_base_scale",
+      "label": "投射物基础视觉比例",
+      "value": 0.6200000047683716,
+      "unit": "ratio",
+      "meaning": "投射物视觉组件初始化时使用的基础比例",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "projectile_collision_radius_cm",
+      "label": "投射物碰撞半径",
+      "value": 18,
+      "unit": "cm",
+      "meaning": "碰撞球半径，与视觉资源尺寸分别记录",
+      "source": "本次接受的有效技能定义"
+    }
+  ],
+  "observations": [
+    {
+      "event_id": "event-object_spawned-1-1-4",
+      "event_type": "object_spawned",
+      "time_from_request_seconds": 0.40000002086162567,
+      "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+      "object_basis": "projectile_actor_origin",
+      "position_cm": [
+        -52,
+        -82,
+        152.7750039100647
+      ],
+      "rotation_pitch_yaw_roll_deg": [
+        -3.9342144658775733,
+        -0.6227556872063361,
+        -3.11334707934581e-18
+      ],
+      "direction_vector": [
+        0.997584555983184,
+        -0.010843310391121876,
+        -0.06861105073962613
+      ],
+      "coordinate_space": "world",
+      "reference_description": "selected reference actor root world transform",
+      "reference": {
+        "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+        "type": "actor_root",
+        "semantic": "selected reference actor root world transform",
+        "world_transform": {
+          "position_cm": [
+            -92,
+            -92,
+            97.7750039100647
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "time_from_request_seconds": 0.40000002086162567,
+        "time_delta_seconds": 0,
+        "measurement": "same_observation_callback"
+      },
+      "relative_transform": {
+        "position_cm": [
+          40,
+          10,
+          55
+        ],
+        "rotation_pitch_yaw_roll_deg": [
+          -3.9342144658775733,
+          -0.6227556872063361,
+          -3.11334707934581e-18
+        ]
+      },
+      "effective_configuration": {
+        "spatial_definition_configured": true,
+        "offset_cm": [
+          40,
+          10,
+          55
+        ],
+        "offset_space": "reference",
+        "direction_source": "execution_direction",
+        "visual_rotation_pitch_yaw_roll_deg": [
+          0,
+          0,
+          0
+        ],
+        "base_visual_scale": 0.6200000047683716,
+        "spatial_visual_scale": 0.5,
+        "combined_visual_scale": 0.3100000023841858
+      },
+      "visual": {
+        "resource_status": "loaded",
+        "resource_path": "/Engine/BasicShapes/Sphere.Sphere",
+        "component_transform": {
+          "position_cm": [
+            -52,
+            -82,
+            152.7750039100647
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            -3.9342144658775733,
+            -0.6227556872063361,
+            -3.11334707934581e-18
+          ],
+          "scale": [
+            0.3100000023841858,
+            0.3100000023841858,
+            0.3100000023841858
+          ]
+        },
+        "actual_world_scale": [
+          0.3100000023841858,
+          0.3100000023841858,
+          0.3100000023841858
+        ],
+        "resource_local_bounds_center_cm": [
+          0,
+          3.814697265625e-06,
+          0
+        ],
+        "resource_local_bounds_extent_cm": [
+          50,
+          50,
+          50
+        ],
+        "visual_center_world_cm": [
+          -51.999999987146886,
+          -81.99999881751368,
+          152.7750039100647
+        ],
+        "visual_center_basis": "loaded_static_mesh_local_bounds_center_transformed_to_world",
+        "size_basis": "loaded_static_mesh_local_bounds"
+      },
+      "collision": {
+        "sphere_radius_cm": 18,
+        "transform": {
+          "position_cm": [
+            -52,
+            -82,
+            152.7750039100647
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            -3.9342144658775733,
+            -0.6227556872063361,
+            -3.11334707934581e-18
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "diagnostic_projections": [
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 0.40000002086162567,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            327.63855641526857,
+            112.0670310036005
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0004",
+          "frame_index": 4
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 0.40000002086162567,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            441.400582889009,
+            102.39448427781447
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0004",
+          "frame_index": 4
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 0.40000002086162567,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            342.22125399147797,
+            1891.5554006941657
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0004",
+          "frame_index": 4
+        },
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            327.2771127113278,
+            114.35406618161235
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0005",
+          "frame_index": 5
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            503.26629477508897,
+            106.649433366954
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0005",
+          "frame_index": 5
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            341.1697814471588,
+            1794.8199266977604
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0005",
+          "frame_index": 5
+        },
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            326.91566900738707,
+            116.6411013596242
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0006",
+          "frame_index": 6
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            565.1320066611688,
+            110.90438245609354
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0006",
+          "frame_index": 6
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            340.1183089028397,
+            1698.0844527013546
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0006",
+          "frame_index": 6
+        },
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            326.55422530344634,
+            118.92813653763605
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0007",
+          "frame_index": 7
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            626.997718547249,
+            115.15933154523307
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0007",
+          "frame_index": 7
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            339.06683635852056,
+            1601.348978704949
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0007",
+          "frame_index": 7
+        },
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 1.0666667222976685,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320.4096823364538,
+            157.80773456383767
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0011",
+          "frame_index": 11
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 1.0666667222976685,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            1678.7148206106085,
+            187.4934660606055
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0011",
+          "frame_index": 11
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 1.0666667222976685,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            321.1918031050951,
+            -43.15407923394463
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0011",
+          "frame_index": 11
+        },
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 1.1000000573694706,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320.4096823364538,
+            157.80773456383767
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0012",
+          "frame_index": 12
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 1.1000000573694706,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            1678.7148206106085,
+            187.4934660606055
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0012",
+          "frame_index": 12
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 1.1000000573694706,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            321.1918031050951,
+            -43.15407923394463
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0012",
+          "frame_index": 12
+        },
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 1.1333333924412727,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320.4096823364538,
+            157.80773456383767
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0013",
+          "frame_index": 13
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 1.1333333924412727,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            1678.7148206106085,
+            187.4934660606055
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0013",
+          "frame_index": 13
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 1.1333333924412727,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            321.1918031050951,
+            -43.15407923394463
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0013",
+          "frame_index": 13
+        },
+        {
+          "view_id": "front",
+          "frame_time_from_request_seconds": 1.1666667275130749,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320.4096823364538,
+            157.80773456383767
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            153.77999648123975
+          ],
+          "frame_id": "frame-0014",
+          "frame_index": 14
+        },
+        {
+          "view_id": "side",
+          "frame_time_from_request_seconds": 1.1666667275130749,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            1678.7148206106085,
+            187.4934660606055
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            319.9999873226789,
+            180
+          ],
+          "frame_id": "frame-0014",
+          "frame_index": 14
+        },
+        {
+          "view_id": "top",
+          "frame_time_from_request_seconds": 1.1666667275130749,
+          "event_id": "event-object_spawned-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            321.1918031050951,
+            -43.15407923394463
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            2081.381782391259
+          ],
+          "frame_id": "frame-0014",
+          "frame_index": 14
+        }
+      ],
+      "frame_samples": [
+        {
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.30000001564621925,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.3333333507180214,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.36666668578982353,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.40000002086162567,
+          "sample_time_from_request_seconds": 0.40000002086162567,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 0.40000002086162567,
+            "world_simulation_time_seconds": 1.700000088661909,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                -10.43397466619696,
+                -82.45180462319351,
+                149.91620998014923
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  -10.43397466619696,
+                  -82.45180462319351,
+                  149.91620998014923
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  -10.43397466619696,
+                  -82.45180462319351,
+                  149.91620998014923
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "sample_time_from_request_seconds": 0.4333333559334278,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 0.4333333559334278,
+            "world_simulation_time_seconds": 1.7333334237337112,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                31.13205066760608,
+                -82.90360924638702,
+                147.05741605023377
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  31.13205066760608,
+                  -82.90360924638702,
+                  147.05741605023377
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  31.13205066760608,
+                  -82.90360924638702,
+                  147.05741605023377
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "sample_time_from_request_seconds": 0.46666669100522995,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 0.46666669100522995,
+            "world_simulation_time_seconds": 1.7666667588055134,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                72.69807600140912,
+                -83.35541386958053,
+                144.1986221203183
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  72.69807600140912,
+                  -83.35541386958053,
+                  144.1986221203183
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  72.69807600140912,
+                  -83.35541386958053,
+                  144.1986221203183
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "sample_time_from_request_seconds": 0.5000000260770321,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 0.5000000260770321,
+            "world_simulation_time_seconds": 1.8000000938773155,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                114.26410133521216,
+                -83.80721849277404,
+                141.33982819040284
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  114.26410133521216,
+                  -83.80721849277404,
+                  141.33982819040284
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  114.26410133521216,
+                  -83.80721849277404,
+                  141.33982819040284
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0008",
+          "frame_index": 8,
+          "frame_time_from_request_seconds": 0.966666717082262,
+          "sample_time_from_request_seconds": 0.966666717082262,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 0.966666717082262,
+            "world_simulation_time_seconds": 2.2666667848825455,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                696.1884560084549,
+                -90.13248321748318,
+                101.3167131715862
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  696.1884560084549,
+                  -90.13248321748318,
+                  101.3167131715862
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  696.1884560084549,
+                  -90.13248321748318,
+                  101.3167131715862
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0009",
+          "frame_index": 9,
+          "frame_time_from_request_seconds": 1.0000000521540642,
+          "sample_time_from_request_seconds": 1.0000000521540642,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 1.0000000521540642,
+            "world_simulation_time_seconds": 2.3000001199543476,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                737.7544813422579,
+                -90.5842878406767,
+                98.45791924167072
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  737.7544813422579,
+                  -90.5842878406767,
+                  98.45791924167072
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  737.7544813422579,
+                  -90.5842878406767,
+                  98.45791924167072
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0010",
+          "frame_index": 10,
+          "frame_time_from_request_seconds": 1.0333333872258663,
+          "sample_time_from_request_seconds": 1.0333333872258663,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 1.0333333872258663,
+            "world_simulation_time_seconds": 2.3333334550261497,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                779.320506676061,
+                -91.0360924638702,
+                95.59912531175524
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  779.320506676061,
+                  -91.0360924638702,
+                  95.59912531175524
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  779.320506676061,
+                  -91.0360924638702,
+                  95.59912531175524
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0011",
+          "frame_index": 11,
+          "frame_time_from_request_seconds": 1.0666667222976685,
+          "sample_time_from_request_seconds": 1.0666667222976685,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 1.0666667222976685,
+            "world_simulation_time_seconds": 2.366666790097952,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                820.886532009864,
+                -91.48789708706371,
+                92.74033138183977
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0012",
+          "frame_index": 12,
+          "frame_time_from_request_seconds": 1.1000000573694706,
+          "sample_time_from_request_seconds": 1.1000000573694706,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 1.1000000573694706,
+            "world_simulation_time_seconds": 2.400000125169754,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                820.886532009864,
+                -91.48789708706371,
+                92.74033138183977
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0013",
+          "frame_index": 13,
+          "frame_time_from_request_seconds": 1.1333333924412727,
+          "sample_time_from_request_seconds": 1.1333333924412727,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 1.1333333924412727,
+            "world_simulation_time_seconds": 2.433333460241556,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                820.886532009864,
+                -91.48789708706371,
+                92.74033138183977
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0014",
+          "frame_index": 14,
+          "frame_time_from_request_seconds": 1.1666667275130749,
+          "sample_time_from_request_seconds": 1.1666667275130749,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-object_spawned-1-1-4",
+            "event_type": "object_spawned",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0",
+            "object_basis": "projectile_actor_origin",
+            "time_from_request_seconds": 1.1666667275130749,
+            "world_simulation_time_seconds": 2.4666667953133583,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin": {
+              "position_cm": [
+                820.886532009864,
+                -91.48789708706371,
+                92.74033138183977
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                -3.9342144658775733,
+                -0.6227556872063361,
+                -3.11334707934581e-18
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "actor_origin_status": "available",
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Visual",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  0.3100000023841858,
+                  0.3100000023841858,
+                  0.3100000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                3.814697265625e-06,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabFireballProjectile_0.Collision",
+              "world_transform": {
+                "position_cm": [
+                  820.886532009864,
+                  -91.48789708706371,
+                  92.74033138183977
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -3.9342144658775733,
+                  -0.6227556872063361,
+                  -3.11334707934581e-18
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "sphere_radius_cm": 18
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  -92,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "event-target_hit-1-1-7",
+      "event_type": "target_hit",
+      "time_from_request_seconds": 1.0666667222976685,
+      "object_id": "60255",
+      "position_cm": [
+        868,
+        -92,
+        89.5
+      ],
+      "object_basis": "target_actor_origin",
+      "rotation_pitch_yaw_roll_deg": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+        "type": "actor_root",
+        "semantic": "runtime target actor root world transform; object basis is actor origin",
+        "world_transform": {
+          "position_cm": [
+            868,
+            -92,
+            89.5
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "time_from_request_seconds": 1.0666667222976685,
+        "time_delta_seconds": 0,
+        "measurement": "same_observation_callback"
+      },
+      "relative_transform": {
+        "position_cm": [
+          0,
+          0,
+          0
+        ],
+        "rotation_pitch_yaw_roll_deg": [
+          0,
+          0,
+          0
+        ]
+      },
+      "reference_description": "target actor origin, same event observation",
+      "direction_vector": null,
+      "effective_configuration": null,
+      "visual": null,
+      "collision": null,
+      "diagnostic_projections": [],
+      "frame_samples": [
+        {
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.30000001564621925,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.3333333507180214,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.36666668578982353,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.40000002086162567,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0008",
+          "frame_index": 8,
+          "frame_time_from_request_seconds": 0.966666717082262,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0009",
+          "frame_index": 9,
+          "frame_time_from_request_seconds": 1.0000000521540642,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0010",
+          "frame_index": 10,
+          "frame_time_from_request_seconds": 1.0333333872258663,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0011",
+          "frame_index": 11,
+          "frame_time_from_request_seconds": 1.0666667222976685,
+          "sample_time_from_request_seconds": 1.0666667222976685,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-7",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.0666667222976685,
+            "world_simulation_time_seconds": 2.366666790097952,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0012",
+          "frame_index": 12,
+          "frame_time_from_request_seconds": 1.1000000573694706,
+          "sample_time_from_request_seconds": 1.1000000573694706,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-7",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.1000000573694706,
+            "world_simulation_time_seconds": 2.400000125169754,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0013",
+          "frame_index": 13,
+          "frame_time_from_request_seconds": 1.1333333924412727,
+          "sample_time_from_request_seconds": 1.1333333924412727,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-7",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.1333333924412727,
+            "world_simulation_time_seconds": 2.433333460241556,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0014",
+          "frame_index": 14,
+          "frame_time_from_request_seconds": 1.1666667275130749,
+          "sample_time_from_request_seconds": 1.1666667275130749,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-7",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.1666667275130749,
+            "world_simulation_time_seconds": 2.4666667953133583,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "coordinate_space": "world"
+    },
+    {
+      "event_id": "event-effect_applied-1-1-8",
+      "event_type": "effect_applied",
+      "time_from_request_seconds": 1.0666667222976685,
+      "object_id": "60255",
+      "position_cm": [
+        868,
+        -92,
+        89.5
+      ],
+      "object_basis": "target_actor_origin",
+      "rotation_pitch_yaw_roll_deg": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+        "type": "actor_root",
+        "semantic": "runtime target actor root world transform; object basis is actor origin",
+        "world_transform": {
+          "position_cm": [
+            868,
+            -92,
+            89.5
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "time_from_request_seconds": 1.0666667222976685,
+        "time_delta_seconds": 0,
+        "measurement": "same_observation_callback"
+      },
+      "relative_transform": {
+        "position_cm": [
+          0,
+          0,
+          0
+        ],
+        "rotation_pitch_yaw_roll_deg": [
+          0,
+          0,
+          0
+        ]
+      },
+      "reference_description": "target actor origin, same event observation",
+      "direction_vector": null,
+      "effective_configuration": null,
+      "visual": null,
+      "collision": null,
+      "diagnostic_projections": [],
+      "frame_samples": [
+        {
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.30000001564621925,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.3333333507180214,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.36666668578982353,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.40000002086162567,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_registration"
+        },
+        {
+          "frame_id": "frame-0008",
+          "frame_index": 8,
+          "frame_time_from_request_seconds": 0.966666717082262,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0009",
+          "frame_index": 9,
+          "frame_time_from_request_seconds": 1.0000000521540642,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0010",
+          "frame_index": 10,
+          "frame_time_from_request_seconds": 1.0333333872258663,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "not_sampled_before_observation_or_outside_lifetime"
+        },
+        {
+          "frame_id": "frame-0011",
+          "frame_index": 11,
+          "frame_time_from_request_seconds": 1.0666667222976685,
+          "sample_time_from_request_seconds": 1.0666667222976685,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-8",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.0666667222976685,
+            "world_simulation_time_seconds": 2.366666790097952,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0012",
+          "frame_index": 12,
+          "frame_time_from_request_seconds": 1.1000000573694706,
+          "sample_time_from_request_seconds": 1.1000000573694706,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-8",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.1000000573694706,
+            "world_simulation_time_seconds": 2.400000125169754,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0013",
+          "frame_index": 13,
+          "frame_time_from_request_seconds": 1.1333333924412727,
+          "sample_time_from_request_seconds": 1.1333333924412727,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-8",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.1333333924412727,
+            "world_simulation_time_seconds": 2.433333460241556,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0014",
+          "frame_index": 14,
+          "frame_time_from_request_seconds": 1.1666667275130749,
+          "sample_time_from_request_seconds": 1.1666667275130749,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-8",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "time_from_request_seconds": 1.1666667275130749,
+            "world_simulation_time_seconds": 2.4666667953133583,
+            "run_id": "20261130T213858-9351c005",
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "unavailable",
+            "actor_origin": null,
+            "missing_reason": "object_not_alive_or_not_resolvable_at_frame_time",
+            "visual": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "status": "available",
+              "measurement": "same_world_tick",
+              "world_transform": {
+                "position_cm": [
+                  868,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "coordinate_space": "world"
+    }
+  ]
+}

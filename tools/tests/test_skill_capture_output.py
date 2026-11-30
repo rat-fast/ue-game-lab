@@ -15,6 +15,7 @@ import zlib
 
 from tools import export_skill_spatial as exporter
 from tools import skill_capture_output as capture
+from tools import skill_capture_projection as projection
 
 
 RUN_ID = "20261122T120000-12345678"
@@ -62,9 +63,10 @@ def fixture_facts(identity, request, run_id):
                                             "direction_source": "execution_direction", "base_visual_scale": 0.62,
                                             "spatial_visual_scale": 1.1, "combined_visual_scale": 0.682},
                    visual={"resource_status": "loaded", "resource_path": "/Engine/BasicShapes/Sphere",
-                           "size_basis": "loaded_static_mesh_local_bounds"},
+                           "size_basis": "loaded_static_mesh_local_bounds",
+                           "resource_local_bounds_extent_cm": [50, 50, 50]},
                    collision={"sphere_radius_cm": 18, "transform": {"position_cm": [81, 2, 73]}},
-                   diagnostic_projections=[])
+                   diagnostic_projections=[], frame_samples=[])
     facts["spatial_observations"] = [spatial]
     c = facts["capture"]
     c.update(views=[], observation_started_at_seconds=-0.25, observation_ended_at_seconds=3)
@@ -74,8 +76,11 @@ def fixture_facts(identity, request, run_id):
                            "pane_rect_px": [[0, 0, 640, 360], [640, 0, 640, 360], [0, 360, 640, 360], [640, 360, 640, 360]][index],
                            "horizontal_axis": None if index == 0 else "character_forward" if vid == "side" else "character_right",
                            "vertical_axis": None if index == 0 else "character_forward" if vid == "top" else "world_up",
-                           "camera_transform": {"position_cm": [1, 2, 3], "rotation_pitch_yaw_roll_deg": [0, 0, 0]},
-                           "horizontal_fov_deg": 90 if index == 0 else None, "orthographic_width_cm": None if index == 0 else 400})
+                           "camera_transform": None, "horizontal_fov_deg": None,
+                           "orthographic_width_cm": None if index == 0 else 800,
+                           **({"center_cm": None,
+                               "center_source": "frame_caster_actor_origin_or_request_override",
+                               "orthographic_width_source": "frame_default_or_request_override"} if index else {})})
     for wid, eid, kind, anchor in (("release", "spawn", "object_spawned", 0.5), ("impact", "hit", "target_hit", 1.5)):
         c["windows"].append(dict(window_id=wid, anchor_event=kind, anchor_event_id=eid,
                                   anchor_time_from_request_seconds=anchor, start_offset_seconds=-0.1,
@@ -83,17 +88,64 @@ def fixture_facts(identity, request, run_id):
                                   actual_frame_count=7, actual_fps=30))
         for step in range(-3, 4):
             index = len(c["frames"]) + 1
+            frame_time = anchor + step / 30
+            camera_views = []
+            for view_index, view in enumerate(c["views"]):
+                camera = {key: view[key] for key in ("view_id", "projection", "pane_rect_px", "horizontal_axis", "vertical_axis")}
+                camera["projection"] = "perspective" if view_index == 0 else "orthographic"
+                if view_index == 0:
+                    camera["horizontal_axis"] = ""
+                    camera["vertical_axis"] = ""
+                camera["camera_transform"] = {"position_cm": [1, 2, 3], "rotation_pitch_yaw_roll_deg": [0, 0, 0]}
+                camera["horizontal_fov_deg"] = 90 if view_index == 0 else None
+                camera["orthographic_width_cm"] = None if view_index == 0 else 800
+                if view_index:
+                    camera.update(center_cm=[0, 0, 90], center_explicit=False,
+                                  orthographic_width_explicit=False)
+                camera_views.append(camera)
+            spatial_samples = []
+            for observation in facts["spatial_observations"]:
+                if frame_time + 1e-6 < observation["time_from_request_seconds"]:
+                    observation["frame_samples"].append({
+                        "frame_id": f"frame-{index:04d}", "frame_index": index,
+                        "frame_time_from_request_seconds": frame_time,
+                        "sample_time_from_request_seconds": None, "time_delta_seconds": None,
+                        "status": "not_sampled", "measurement": "not_sampled_before_observation_or_outside_lifetime"})
+                    continue
+                sample = {
+                    "event_id": observation["event_id"], "event_type": observation["event_type"],
+                    "object_id": observation["object_id"], "object_basis": observation["object_basis"],
+                    "time_from_request_seconds": frame_time,
+                    "world_simulation_time_seconds": 100 + frame_time,
+                    "run_id": run_id, "measurement": "same_world_tick_before_scene_capture",
+                    "status": "available", "actor_origin_status": "available",
+                    "actor_origin": {"position_cm": [81 + frame_time, 2, 73],
+                                     "rotation_pitch_yaw_roll_deg": [0, 10, 0], "scale": [1, 1, 1]},
+                    "visual": {"status": "available", "component_id": "/Game/Test/Projectile.Mesh",
+                               "world_transform": {"position_cm": [81 + frame_time, 2, 73],
+                                                   "rotation_pitch_yaw_roll_deg": [0, 10, 0], "scale": [1, 1, 1]},
+                               "local_bounds_center_cm": [0, 0, 0], "local_bounds_extent_cm": [50, 50, 50]},
+                    "collision": {"status": "available", "component_id": "/Game/Test/Projectile.Collision",
+                                  "world_transform": {"position_cm": [81 + frame_time, 2, 73],
+                                                      "rotation_pitch_yaw_roll_deg": [0, 0, 0], "scale": [1, 1, 1]},
+                                  "sphere_radius_cm": 18},
+                    "reference": {"status": "available", "type": "actor_root", "identity": "/Game/Test/Caster",
+                                  "measurement": "same_world_tick",
+                                  "world_transform": {"position_cm": [1, 2, 3],
+                                                      "rotation_pitch_yaw_roll_deg": [0, 0, 0], "scale": [1, 1, 1]}}
+                }
+                spatial_samples.append(sample)
+                observation["frame_samples"].append({
+                    "frame_id": f"frame-{index:04d}", "frame_index": index,
+                    "frame_time_from_request_seconds": frame_time,
+                    "sample_time_from_request_seconds": frame_time, "time_delta_seconds": 0,
+                    "measurement": sample["measurement"]})
             c["frames"].append(dict(file=f"frames/frame-{index:04d}.png", window_id=wid, frame_index=index,
-                                     time_from_request_seconds=anchor + step / 30,
+                                     frame_id=f"frame-{index:04d}", time_from_request_seconds=frame_time,
+                                     world_simulation_time_seconds=100 + frame_time,
                                      time_from_anchor_seconds=step / 30, event_id=eid if step == 0 else None,
                                      event_ids=[eid] if step == 0 else [],
-                                     camera_metadata={"camera_views": [
-                                         {"view_id": view["view_id"], "projection": view["projection"],
-                                          "pane_rect_px": view["pane_rect_px"], "camera_transform": view["camera_transform"],
-                                          "horizontal_axis": view["horizontal_axis"], "vertical_axis": view["vertical_axis"],
-                                          "horizontal_fov_deg": view["horizontal_fov_deg"],
-                                          "orthographic_width_cm": view["orthographic_width_cm"]}
-                                         for view in c["views"]]}))
+                                     camera_metadata={"camera_views": camera_views}, spatial_samples=spatial_samples))
     facts["spatial_observations"][0]["diagnostic_projections"] = [
         {"view_id": view, "frame_time_from_request_seconds": 0.5, "event_id": "spawn",
          "coordinate_system": "pane_local_pixels", "object_position_px": [320, 180],
@@ -139,6 +191,9 @@ out = Path(ack['output_dir'])
 assert out.is_absolute() and out.exists()
 facts = cfg['facts']
 facts['run_id'] = out.name
+for frame in facts['capture']['frames']:
+    for sample in frame['spatial_samples']:
+        sample['run_id'] = out.name
 frames = facts['capture']['frames']
 if frames:
     (out / 'frames').mkdir()
@@ -211,6 +266,7 @@ class CaptureOutputTests(unittest.TestCase):
         md = (output / "result.md").read_text(encoding="utf-8")
         self.assertIn("## 按需读取", md)
         self.assertNotIn("完整事件时间线", md)
+        self.assertLessEqual(len(md), 1200)
         for window in run["capture"]["windows"]:
             anchor = next(frame for frame in run["capture"]["frames"] if frame["event_id"] == window["anchor_event_id"])
             self.assertIn("](" + anchor["file"] + ")", md)
@@ -224,21 +280,95 @@ class CaptureOutputTests(unittest.TestCase):
         self.assertFalse((self.root / "Saved").exists())
         self.assertNotIn("manifest_path", result)
 
+    def test_camera_definitions_and_frame_overrides_reconstruct_each_png(self):
+        frames = self.facts["capture"]["frames"]
+        changed = frames[1]["camera_metadata"]["camera_views"]
+        changed[0]["camera_transform"]["position_cm"] = [10, 20, 30]
+        changed[1]["center_cm"] = [120, 0, 90]
+        changed[1]["orthographic_width_cm"] = 600
+
+        code, result = self.session()
+        self.assertEqual((code, result["status"]), (0, "complete"), result)
+        _, documents = self.load(result)
+        run = documents["run.json"]
+        definitions = {view["view_id"]: view for view in run["capture"]["views"]}
+        source_frames = {frame["frame_id"]: frame for frame in self.facts["capture"]["frames"]}
+        for frame in run["capture"]["frames"]:
+            self.assertNotIn("spatial_samples", frame)
+            metadata = frame["camera_metadata"]
+            self.assertEqual(set(metadata["view_definitions"]), set(definitions))
+            overrides = {item["view_id"]: item for item in metadata["overrides"]}
+            for view_id, definition in definitions.items():
+                invariant = {key: copy.deepcopy(value) for key, value in definition.items()
+                             if key not in {"view_id", "view_type", "center_source",
+                                            "orthographic_width_source", "camera_baseline"}}
+                restored = {"view_id": view_id, **invariant, **copy.deepcopy(definition["camera_baseline"])}
+                restored.update(overrides.get(view_id, {}))
+                restored.pop("view_id", None)
+                expected = next(view for view in source_frames[frame["frame_id"]]["camera_metadata"]["camera_views"]
+                                if view["view_id"] == view_id)
+                expected = copy.deepcopy(expected)
+                if view_id == "player":
+                    expected["horizontal_axis"] = None
+                    expected["vertical_axis"] = None
+                self.assertEqual(restored, {key: value for key, value in expected.items() if key != "view_id"})
+        spatial = documents["spatial.json"]
+        self.assertEqual(spatial["observations"][0]["frame_samples"][3]["sample"]["run_id"], run["run_id"])
+
+    def test_publish_accepts_positive_sub_micrometre_width_and_capsule_dimensions(self):
+        view = self.facts["capture"]["views"][1]
+        view["orthographic_width_cm"] = 5e-7
+        frames = self.facts["capture"]["frames"]
+        for frame in frames:
+            camera = frame["camera_metadata"]["camera_views"][1]
+            camera["orthographic_width_cm"] = 5e-7
+            camera["orthographic_width_explicit"] = True
+        collision = frames[3]["spatial_samples"][0]["collision"]
+        collision.pop("sphere_radius_cm")
+        collision.update(capsule_radius_cm=48, capsule_half_height_cm=88)
+
+        code, result = self.session()
+        self.assertEqual((code, result["status"]), (0, "complete"), result)
+        _, documents = self.load(result)
+        self.assertEqual(documents["run.json"]["capture"]["views"][1]["camera_baseline"]["orthographic_width_cm"], 5e-7)
+        self.assertEqual(documents["spatial.json"]["observations"][0]["frame_samples"][3]["sample"]["collision"], collision)
+
+    def test_anchor_at_window_boundary_reports_missing_neighbours_without_frame_ids(self):
+        facts = copy.deepcopy(self.facts)
+        anchor = facts["capture"]["frames"][3]
+        facts["capture"]["frames"] = [anchor]
+        observation = facts["spatial_observations"][0]
+        observation["frame_samples"] = [x for x in observation["frame_samples"]
+                                        if x["frame_id"] == anchor["frame_id"]]
+
+        spatial = json.loads(projection.documents(facts)["spatial.json"])
+        result = spatial["observations"][0]
+        self.assertEqual([x["frame_id"] for x in result["frame_samples"]], [anchor["frame_id"]])
+        missing = {"frame_id": None, "status": "not_sampled", "reason": "window_boundary"}
+        self.assertEqual(result["missing_anchor_neighbours"], {"previous": missing, "next": missing})
+
     def test_default_summary_stays_bounded_for_many_targets_and_frames(self):
         facts = copy.deepcopy(self.facts)
         template = facts["timeline"][2]
-        facts["timeline"].extend(dict(template, event_id=f"hit-{i}", target_id=i) for i in range(20))
+        facts["timeline"].extend(dict(template, event_id=f"hit-{i}", target_id=100 + i,
+                                      target_actor_path=f"/Game/Test/Target{i}") for i in range(19))
         spatial = dict(event_id="spawn", event_type="object_spawned", time_from_request_seconds=0.5,
                        object_id="projectile", position_cm=[1, 2, 3], rotation_pitch_yaw_roll_deg=[0, 0, 0],
                        direction_vector=[1, 0, 0], coordinate_space="world", reference_description="fixture",
                        object_basis="projectile_actor_origin", reference=None, relative_transform=None,
                        effective_configuration=None, visual=None, collision=None, diagnostic_projections=[])
         facts["spatial_observations"] = [dict(spatial, object_id=f"target-{i}") for i in range(20)]
-        facts["effects"] = [dict(event_id="hit", request_id=1, cast_id=1, target_id=i, target_actor_path=f"target-{i}",
-                                 submission_id=None, effect_instance_id=None, effect_operation_id=f"effect-{i}",
+        facts["effects"] = [dict(event_id="hit", request_id=1, cast_id=1, target_id=7,
+                                 target_actor_path="/Game/Test/Enemy", submission_id=None,
+                                 effect_instance_id=None, effect_operation_id="effect-0",
                                  effect_type="Damage", requested_amount=20, actual_amount=20,
-                                 value_before=100, value_after=80, time_from_request_seconds=1.5)
-                            for i in range(20)]
+                                 value_before=100, value_after=80, time_from_request_seconds=1.5)]
+        facts["effects"].extend(dict(event_id="hit", request_id=1, cast_id=1, target_id=100 + i,
+                                     target_actor_path=f"/Game/Test/Target{i}", submission_id=None,
+                                     effect_instance_id=None, effect_operation_id=f"effect-{i + 1}",
+                                     effect_type="Damage", requested_amount=20, actual_amount=20,
+                                     value_before=100, value_after=80, time_from_request_seconds=1.5)
+                                for i in range(19))
         facts["effective_parameters"] = [dict(name=f"p{i}", label=f"Parameter {i}", value=i,
                                                 unit="cm", meaning="test", source="fixture")
                                          for i in range(20)]
@@ -246,9 +376,39 @@ class CaptureOutputTests(unittest.TestCase):
                                         for i in range(20)]
         summary = capture.markdown(facts).decode("utf-8")
         self.assertLessEqual(len(summary), 1200)
-        self.assertIn("20 个目标，20 条效果", summary)
+        self.assertIn("20 个唯一目标，20 条效果", summary)
         self.assertIn("另有 19 个空间对象记录", summary)
-        self.assertEqual(sum(line.startswith("- 目标 ") for line in summary.splitlines()), 4)
+        self.assertEqual(sum(line.startswith("- 目标 ") and not line.startswith("- 目标结果")
+                             for line in summary.splitlines()), 5)
+
+    def test_projectile_summary_uses_short_target_identity_and_preserves_limits(self):
+        facts = copy.deepcopy(self.facts)
+        target_path = ("/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:"
+                       "PersistentLevel.SkillLabCharacter_3")
+        for record in facts["timeline"] + facts["effects"]:
+            if record["target_id"] == 7:
+                record["target_actor_path"] = target_path
+        spawn_frame = facts["capture"]["frames"][3]
+        spawn_frame["spatial_samples"][0]["actor_origin"]["position_cm"] = [
+            -10.43397466619696, -82.45180462319351, 149.91620998014923,
+        ]
+        bounds = [50, 50, 8.040613564774899e-15]
+        facts["spatial_observations"][0]["visual"]["resource_local_bounds_extent_cm"] = bounds
+
+        summary = capture.markdown(facts).decode("utf-8")
+        self.assertLessEqual(len(summary), 1200)
+        self.assertIn("目标 SkillLabCharacter_3 (7)", summary)
+        self.assertIn("[-10.43, -82.45, 149.92]", summary)
+        self.assertIn("[50, 50, 0] cm", summary)
+        spatial = json.loads(projection.documents(facts)["spatial.json"])
+        self.assertEqual(spatial["observations"][0]["visual"]["resource_local_bounds_extent_cm"], bounds)
+        self.assertNotIn(target_path, summary)
+
+        limitation = "真实采样限制" * 200
+        facts["limitations"] = [limitation]
+        summary = capture.markdown(facts).decode("utf-8")
+        self.assertIn("摘要超过 1200 字符", summary)
+        self.assertIn(limitation, summary)
 
     def test_capture_experiment_mode_is_private_to_the_child_process_command(self):
         with patch.dict(os.environ, {"SKILLLAB_CAPTURE_EXPERIMENT": "C-paced"}):
@@ -340,6 +500,13 @@ class CaptureOutputTests(unittest.TestCase):
             output, facts = self.load(result)
             self.assertEqual(facts["run.json"]["storage"]["total_bytes"], sum(p.stat().st_size for p in output.rglob("*") if p.is_file()))
             self.assertTrue(facts["run.json"]["limitations"])
+            if "missing" in options:
+                valid_ids = {frame["frame_id"] for frame in facts["run.json"]["capture"]["frames"]}
+                self.assertNotIn("frame-0002", valid_ids)
+                observations = facts["spatial.json"]["observations"]
+                self.assertTrue(all(ref["frame_id"] in valid_ids for ref in observations[0]["frame_samples"]))
+                self.assertTrue(all(projection["frame_id"] in valid_ids
+                                    for projection in observations[0]["diagnostic_projections"]))
         code, result = self.session(bad_token="facts")
         self.assertEqual((code, result["status"]), (1, "failed"))
 
@@ -400,6 +567,84 @@ class CaptureOutputTests(unittest.TestCase):
             with self.assertRaises(capture.CaptureError):
                 capture.validate_facts(value, self.identity, RUN_ID)
 
+    def test_schema_checks_frame_sample_identity_time_and_reference(self):
+        mutations = [
+            lambda f: f["capture"]["frames"][3]["spatial_samples"][0].update(run_id="other-run"),
+            lambda f: f["capture"]["frames"][3]["spatial_samples"][0].update(object_id="other-object"),
+            lambda f: f["capture"]["frames"][3]["spatial_samples"][0].update(time_from_request_seconds=0.6),
+            lambda f: f["capture"]["frames"][3]["spatial_samples"][0].update(world_simulation_time_seconds=999),
+            lambda f: f["spatial_observations"][0]["frame_samples"][3].update(frame_id="missing-frame"),
+            lambda f: f["spatial_observations"][0]["frame_samples"][3].update(frame_time_from_request_seconds=0.7),
+            lambda f: f["spatial_observations"][0]["frame_samples"].pop(3),
+            lambda f: f["spatial_observations"][0]["diagnostic_projections"][0].update(frame_index=5),
+        ]
+        for mutate in mutations:
+            facts = copy.deepcopy(self.facts)
+            mutate(facts)
+            with self.subTest(mutation=mutate):
+                with self.assertRaises(capture.CaptureError):
+                    capture.validate_facts(facts, self.identity, RUN_ID)
+
+    def test_spatial_associations_are_limited_to_anchor_and_adjacent_frames(self):
+        facts = copy.deepcopy(self.facts)
+        observation = facts["spatial_observations"][0]
+        frames = facts["capture"]["frames"]
+        sample_template = copy.deepcopy(frames[10]["spatial_samples"][0])
+        observation.update(event_id="hit", event_type="target_hit", time_from_request_seconds=1.5,
+                           object_id="target-7", object_basis="target_actor_origin", diagnostic_projections=[])
+        observation["frame_samples"] = []
+        for frame in frames:
+            frame["spatial_samples"] = []
+            if frame["frame_id"] not in {"frame-0010", "frame-0011", "frame-0012"}:
+                continue
+            if frame["frame_id"] == "frame-0010":
+                observation["frame_samples"].append({
+                    "frame_id": frame["frame_id"], "frame_index": frame["frame_index"],
+                    "frame_time_from_request_seconds": frame["time_from_request_seconds"],
+                    "sample_time_from_request_seconds": None, "time_delta_seconds": None,
+                    "status": "not_sampled", "measurement": "not_sampled_before_observation_registration"})
+                continue
+            sample = copy.deepcopy(sample_template)
+            sample.update(event_id="hit", event_type="target_hit", object_id="target-7",
+                          object_basis="target_actor_origin",
+                          time_from_request_seconds=frame["time_from_request_seconds"],
+                          world_simulation_time_seconds=frame["world_simulation_time_seconds"])
+            frame["spatial_samples"].append(sample)
+            observation["frame_samples"].append({
+                "frame_id": frame["frame_id"], "frame_index": frame["frame_index"],
+                "frame_time_from_request_seconds": frame["time_from_request_seconds"],
+                "sample_time_from_request_seconds": sample["time_from_request_seconds"],
+                "time_delta_seconds": 0, "measurement": sample["measurement"]})
+        neighbor = frames[11]
+        projection = dict(self.facts["spatial_observations"][0]["diagnostic_projections"][0],
+                          event_id="hit", frame_time_from_request_seconds=neighbor["time_from_request_seconds"],
+                          frame_id=neighbor["frame_id"], frame_index=neighbor["frame_index"])
+        observation["diagnostic_projections"].append(projection)
+        self.assertNotIn("hit", neighbor["event_ids"])
+        self.assertEqual(capture.validate_facts(facts, self.identity, RUN_ID), [])
+
+        facts["spatial_observations"][0]["frame_samples"] = [
+            ref for ref in facts["spatial_observations"][0]["frame_samples"] if ref["frame_id"] != "frame-0010"]
+        issues = capture.validate_facts(facts, self.identity, RUN_ID)
+        self.assertTrue(any("缺少必需帧引用 frame-0010" in issue for issue in issues))
+
+    def test_approximate_frame_sample_preserves_real_time_delta(self):
+        facts = copy.deepcopy(self.facts)
+        frame = facts["capture"]["frames"][3]
+        sample = frame["spatial_samples"][0]
+        sample["measurement"] = "approximate_world_sample_before_scene_capture"
+        sample["time_from_request_seconds"] += 0.001
+        sample["world_simulation_time_seconds"] += 0.001
+        sample_ref = facts["spatial_observations"][0]["frame_samples"][3]
+        sample_ref["sample_time_from_request_seconds"] += 0.001
+        sample_ref["time_delta_seconds"] = 0.001
+        sample_ref["measurement"] = sample["measurement"]
+
+        issues = capture.validate_facts(facts, self.identity, RUN_ID)
+        self.assertTrue(any("+0.001000s" in issue for issue in issues))
+        summary = capture.markdown(facts).decode("utf-8")
+        self.assertIn("PNG +0.500s/实测 +0.501s (差 +0.001000s)", summary)
+
     def test_dropped_frame_density_and_real_fps_are_not_complete(self):
         self.facts["capture"]["windows"][0]["actual_fps"] = 24
         code, result = self.session()
@@ -416,10 +661,13 @@ class CaptureOutputTests(unittest.TestCase):
         facts["capture"]["windows"] = [window]
         facts["capture"]["frames"] = [dict(
             file=f"frames/frame-{i + 1:04d}.png", window_id="release", frame_index=i + 1,
+            frame_id=f"frame-{i + 1:04d}", world_simulation_time_seconds=100 + 0.4 + i / 30,
             time_from_request_seconds=0.4 + i / 30, time_from_anchor_seconds=-0.1 + i / 30,
             event_id="spawn" if i == 3 else "hit" if i == 6 else None,
             event_ids=["spawn"] if i == 3 else ["hit"] if i == 6 else [],
-            camera_metadata=copy.deepcopy(facts["capture"]["frames"][0]["camera_metadata"])) for i in range(10)]
+            camera_metadata=copy.deepcopy(facts["capture"]["frames"][0]["camera_metadata"]),
+            spatial_samples=[]) for i in range(10)]
+        facts["spatial_observations"] = []
         self.assertEqual(capture.validate_facts(facts, self.identity, RUN_ID), [])
         facts["capture"]["frames"][1]["time_from_request_seconds"] = facts["capture"]["frames"][0]["time_from_request_seconds"]
         with self.assertRaises(capture.CaptureError):

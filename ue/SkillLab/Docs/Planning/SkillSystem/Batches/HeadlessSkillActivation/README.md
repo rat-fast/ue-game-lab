@@ -21,9 +21,9 @@ AI 测试意图 -> 启动隔离运行 -> 临时摆放目标 -> 开始采集
 2. [测试意图与场景准备](02-ScenarioPreparation.md)：AI 提供什么、目标如何临时生成，以及 JSON 默认位置规则；单位目标默认位于有效施法距离的 80%，AOE 默认 3 个目标位于作用半径的 50%。
 3. [真实执行、观察与结果](03-ExecutionAndObservation.md)：前置条件与执行逻辑边界、Cast 后观察窗口和结果读取。
 4. [验收场景](04-Acceptance.md)：首轮纵切片与通过标准。
-5. [Capture 输出与空间测量需求](06-CaptureSpatialMeasurementEvidence.md)：Capture 的唯一有效需求入口，统一定义输出精简、默认读取、空间事实、诊断图测量辅助和验收。
+5. [Capture 输出与空间测量需求](06-CaptureSpatialMeasurementEvidence.md)：本批已完成的 Capture 增量需求，定义其输出精简、空间事实、诊断辅助和验收；不涵盖后续独立任务。
 
-`05-CaptureOutputAndAIReading.md` 已废止，仅保留跳转说明。后续 Capture 工具修改只读取 06，不从 05 或其旧内容继承要求。
+`05-CaptureOutputAndAIReading.md` 已废止，仅保留跳转说明。后续通用空间事实与迭代支持见[独立新批次](../Batch03-CaptureSpatialIteration/README.md)，不属于本批次；旧任务的未完成内容不自动继承。
 
 先读本 README，再按工作职责读取相应正文。程序主控重点核实现有技能定义是否提供规则所需的射程/范围语义、临时有效目标的准备方式、准入隔离边界以及 capture 的终态与事件覆盖。具体代码结构和接口留给程序架构交接。
 

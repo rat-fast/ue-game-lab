@@ -25,6 +25,7 @@ void USkillLabSpatialExportSubsystem::ReleaseCaptureResources()
 {
 	for (const auto& Pair : PoseHandles) if (Pair.Key.IsValid()) Pair.Key->UnregisterOnBoneTransformsFinalizedDelegate(Pair.Value);
 	PoseHandles.Reset();
+	CaptureRingSpatialStates.Reset();
 	for (const TObjectPtr<USceneCaptureComponent2D>& Capture : CaptureComponents) if (Capture) Capture->DestroyComponent();
 	CaptureComponents.Reset(); CaptureTargets.Reset();
 }
@@ -179,9 +180,32 @@ TArray<TSharedPtr<FJsonValue>> USkillLabSpatialExportSubsystem::BuildCaptureView
 			View->SetStringField(TEXT("horizontal_axis"), Horizontal[Index]);
 			View->SetStringField(TEXT("vertical_axis"), Vertical[Index]);
 		}
+		if (Index > 0)
+		{
+			View->SetField(TEXT("center_cm"), MakeShared<FJsonValueNull>());
+			View->SetStringField(TEXT("center_source"), TEXT("frame_caster_actor_origin_or_request_override"));
+			View->SetStringField(TEXT("orthographic_width_source"), TEXT("frame_default_or_request_override"));
+		}
 		View->SetField(TEXT("camera_transform"), MakeShared<FJsonValueNull>());
 		View->SetField(TEXT("horizontal_fov_deg"), MakeShared<FJsonValueNull>());
-		View->SetField(TEXT("orthographic_width_cm"), MakeShared<FJsonValueNull>());
+		if (Index == 0)
+			View->SetField(TEXT("orthographic_width_cm"), MakeShared<FJsonValueNull>());
+		else
+		{
+			double RequestedWidth = 800.0;
+			const TArray<TSharedPtr<FJsonValue>>* RequestedViews = nullptr;
+			if (Request.IsValid() && Request->TryGetArrayField(TEXT("views"), RequestedViews) && RequestedViews)
+				for (const TSharedPtr<FJsonValue>& Value : *RequestedViews)
+					if (Value.IsValid() && Value->Type == EJson::Object)
+					{
+						const TSharedPtr<FJsonObject> Requested = Value->AsObject(); FString RequestedId;
+						if (!Requested.IsValid() || !Requested->TryGetStringField(TEXT("id"), RequestedId) || RequestedId != Ids[Index]) continue;
+						if (Requested->HasField(TEXT("orthographic_width_cm"))) RequestedWidth = Requested->GetNumberField(TEXT("orthographic_width_cm"));
+						else if (Requested->HasField(TEXT("width_cm"))) RequestedWidth = Requested->GetNumberField(TEXT("width_cm"));
+						break;
+					}
+			View->SetNumberField(TEXT("orthographic_width_cm"), RequestedWidth);
+		}
 		Values.Add(MakeShared<FJsonValueObject>(View));
 	}
 	return Values;
@@ -223,17 +247,61 @@ bool USkillLabSpatialExportSubsystem::CaptureCompositeFrame(const double TimeFro
 			USceneCaptureComponent2D* Capture = NewObject<USceneCaptureComponent2D>(this); Capture->bCaptureEveryFrame = false; Capture->bCaptureOnMovement = false; Capture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR; Capture->TextureTarget = RenderTarget; Capture->bAlwaysPersistRenderingState = true; Capture->ShowFlags.SetMotionBlur(false); Capture->ShowFlags.SetTemporalAA(false); Capture->RegisterComponentWithWorld(GetWorld()); CaptureComponents.Add(Capture);
 		}
 	}
-	const FVector Origin = Caster.IsValid() ? Caster->GetActorLocation() : FVector::ZeroVector; const FRotator ActorRotation = Caster.IsValid() ? Caster->GetActorRotation() : FRotator::ZeroRotator; const FVector Forward = ActorRotation.Vector().GetSafeNormal(); const FVector Right = FRotationMatrix(ActorRotation).GetUnitAxis(EAxis::Y).GetSafeNormal();
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0); FMinimalViewInfo Player; if (PC && PC->PlayerCameraManager) Player = PC->PlayerCameraManager->GetCameraCacheView();
-	const TArray<FVector> Locations{Player.Location, Origin - Forward * 700.0f, Origin + Right * 700.0f, Origin + FVector::UpVector * 900.0f};
+	const FVector Origin = Caster.IsValid() ? Caster->GetActorLocation() : FVector::ZeroVector;
+	const FRotator ActorRotation = Caster.IsValid() ? Caster->GetActorRotation() : FRotator::ZeroRotator;
+	const FVector Forward = ActorRotation.Vector().GetSafeNormal();
+	const FVector Right = FRotationMatrix(ActorRotation).GetUnitAxis(EAxis::Y).GetSafeNormal();
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	FMinimalViewInfo Player;
+	if (PC && PC->PlayerCameraManager) Player = PC->PlayerCameraManager->GetCameraCacheView();
+	auto FindViewRequest = [this](const TCHAR* ViewId) -> TSharedPtr<FJsonObject>
+	{
+		const TArray<TSharedPtr<FJsonValue>>* ViewValues = nullptr;
+		if (Request->TryGetArrayField(TEXT("views"), ViewValues) && ViewValues)
+			for (const TSharedPtr<FJsonValue>& Value : *ViewValues)
+				if (Value.IsValid() && Value->Type == EJson::Object)
+				{
+					TSharedPtr<FJsonObject> View = Value->AsObject(); FString Id;
+					if (View.IsValid() && View->TryGetStringField(TEXT("id"), Id) && Id == ViewId) return View;
+				}
+		return nullptr;
+	};
+	auto ReadCenter = [&](const TCHAR* ViewId, FVector& OutCenter) -> bool
+	{
+		const TSharedPtr<FJsonObject> View = FindViewRequest(ViewId); if (!View.IsValid()) return false;
+		const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
+		if ((!View->TryGetArrayField(TEXT("center_cm"), Values) && !View->TryGetArrayField(TEXT("center_world_cm"), Values)) || !Values || Values->Num() != 3) return false;
+		OutCenter = FVector((*Values)[0]->AsNumber(), (*Values)[1]->AsNumber(), (*Values)[2]->AsNumber()); return FMath::IsFinite(OutCenter.X) && FMath::IsFinite(OutCenter.Y) && FMath::IsFinite(OutCenter.Z);
+	};
+	auto ReadWidth = [&](const TCHAR* ViewId, float& OutWidth) -> bool
+	{
+		const TSharedPtr<FJsonObject> View = FindViewRequest(ViewId); if (!View.IsValid()) return false;
+		if (!View->HasField(TEXT("orthographic_width_cm")) && !View->HasField(TEXT("width_cm"))) return false;
+		const double Value = View->HasField(TEXT("orthographic_width_cm")) ? View->GetNumberField(TEXT("orthographic_width_cm")) : View->GetNumberField(TEXT("width_cm"));
+		if (!FMath::IsFinite(Value) || Value <= 0.0) return false; OutWidth = static_cast<float>(Value); return true;
+	};
+	FVector FrontCenter = Origin, SideCenter = Origin, TopCenter = Origin;
+	float FrontWidth = 800.0f, SideWidth = 800.0f, TopWidth = 800.0f;
+	const bool bFrontCenterExplicit = ReadCenter(TEXT("front"), FrontCenter);
+	const bool bSideCenterExplicit = ReadCenter(TEXT("side"), SideCenter);
+	const bool bTopCenterExplicit = ReadCenter(TEXT("top"), TopCenter);
+	const bool bFrontWidthExplicit = ReadWidth(TEXT("front"), FrontWidth);
+	const bool bSideWidthExplicit = ReadWidth(TEXT("side"), SideWidth);
+	const bool bTopWidthExplicit = ReadWidth(TEXT("top"), TopWidth);
+	const TArray<FVector> Locations{Player.Location, FrontCenter - Forward * 700.0f, SideCenter + Right * 700.0f, TopCenter + FVector::UpVector * 900.0f};
 	const TArray<FRotator> Rotations{Player.Rotation, FRotator(0.0f, ActorRotation.Yaw, 0.0f),
-		FRotator(0.0f, ActorRotation.Yaw - 90.0f, 0.0f), (Origin - Locations[3]).Rotation()};
+		FRotator(0.0f, ActorRotation.Yaw - 90.0f, 0.0f), (TopCenter - Locations[3]).Rotation()};
+	const float OrthoWidths[4] = {0.0f, FrontWidth, SideWidth, TopWidth};
+	const bool CenterExplicit[4] = {false, bFrontCenterExplicit, bSideCenterExplicit, bTopCenterExplicit};
+	const bool WidthExplicit[4] = {false, bFrontWidthExplicit, bSideWidthExplicit, bTopWidthExplicit};
+	const FVector Centers[4] = {Player.Location, FrontCenter, SideCenter, TopCenter};
 	TArray<TArray<FColor>> Images; Images.SetNum(4);
 	TArray<FTextureRenderTargetResource*> Resources; Resources.SetNumZeroed(4);
+	FCaptureFrameSpatialState SpatialState = CaptureFrameSpatialState();
 	const double CaptureSubmitStart = FPlatformTime::Seconds();
 	for (int32 Index = 0; Index < 4; ++Index)
 	{
-		USceneCaptureComponent2D* Capture = CaptureComponents[Index]; Capture->SetWorldLocationAndRotation(Locations[Index], Rotations[Index]); Capture->ProjectionType = Index == 0 ? ECameraProjectionMode::Perspective : ECameraProjectionMode::Orthographic; Capture->FOVAngle = Player.FOV; Capture->OrthoWidth = 800.0f; Capture->CaptureScene();
+		USceneCaptureComponent2D* Capture = CaptureComponents[Index]; Capture->SetWorldLocationAndRotation(Locations[Index], Rotations[Index]); Capture->ProjectionType = Index == 0 ? ECameraProjectionMode::Perspective : ECameraProjectionMode::Orthographic; Capture->FOVAngle = Player.FOV; Capture->OrthoWidth = Index == 0 ? 0.0f : OrthoWidths[Index]; Capture->CaptureScene();
 		Resources[Index] = CaptureTargets[Index]->GameThread_GetRenderTargetResource();
 	}
 	const double CaptureSubmitDone = FPlatformTime::Seconds();
@@ -259,6 +327,12 @@ bool USkillLabSpatialExportSubsystem::CaptureCompositeFrame(const double TimeFro
 		View->SetObjectField(TEXT("camera_transform"), CameraTransform);
 		View->SetStringField(TEXT("horizontal_axis"), HorizontalAxes[Index]);
 		View->SetStringField(TEXT("vertical_axis"), VerticalAxes[Index]);
+		if (Index > 0)
+		{
+			View->SetArrayField(TEXT("center_cm"), VectorJson(Centers[Index]));
+			View->SetBoolField(TEXT("center_explicit"), CenterExplicit[Index]);
+			View->SetBoolField(TEXT("orthographic_width_explicit"), WidthExplicit[Index]);
+		}
 		if (Index == 0)
 		{
 			View->SetNumberField(TEXT("horizontal_fov_deg"), Player.FOV);
@@ -282,32 +356,6 @@ bool USkillLabSpatialExportSubsystem::CaptureCompositeFrame(const double TimeFro
 	});
 	const double CaptureFlushStart = FPlatformTime::Seconds(); FlushRenderingCommands(); const double CaptureFlushDone = FPlatformTime::Seconds();
 	const TCHAR* Labels[] = {TEXT("PLAYER"),TEXT("FRONT"),TEXT("SIDE"),TEXT("TOP")}; const double LabelStart = FPlatformTime::Seconds();
-	struct FPendingSpatialProjection { TSharedPtr<FJsonObject> Spatial; TSharedPtr<FJsonObject> Projection; };
-	TArray<FPendingSpatialProjection> PendingSpatialProjections;
-	auto ProjectOrthographic = [&](const int32 ViewIndex, const FVector& WorldPosition, FVector2D& Out, bool& bOutInFront)
-	{
-		const FVector CameraLocal = Rotations[ViewIndex].UnrotateVector(WorldPosition - Locations[ViewIndex]);
-		bOutInFront = CameraLocal.X > 0.0f;
-		const float PixelsPerCm = 640.0f / CaptureComponents[ViewIndex]->OrthoWidth;
-		Out = FVector2D(320.0f + CameraLocal.Y * PixelsPerCm, 180.0f - CameraLocal.Z * PixelsPerCm);
-		return bOutInFront;
-	};
-	auto DrawCross = [](FCanvas& Canvas, const FVector2D& Point, const FColor& Color, const bool bDiamond)
-	{
-		const float Radius = 7.0f;
-		if (!bDiamond)
-		{
-			FCanvasLineItem Horizontal(FVector2D(Point.X - Radius, Point.Y), FVector2D(Point.X + Radius, Point.Y));
-			FCanvasLineItem Vertical(FVector2D(Point.X, Point.Y - Radius), FVector2D(Point.X, Point.Y + Radius));
-			Horizontal.SetColor(Color); Vertical.SetColor(Color); Horizontal.LineThickness = 3.0f; Vertical.LineThickness = 3.0f;
-			Canvas.DrawItem(Horizontal); Canvas.DrawItem(Vertical); return;
-		}
-		const FVector2D Points[] = {{Point.X, Point.Y - Radius}, {Point.X + Radius, Point.Y}, {Point.X, Point.Y + Radius}, {Point.X - Radius, Point.Y}};
-		for (int32 Index = 0; Index < 4; ++Index)
-		{
-			FCanvasLineItem Line(Points[Index], Points[(Index + 1) % 4]); Line.SetColor(Color); Line.LineThickness = 3.0f; Canvas.DrawItem(Line);
-		}
-	};
 	for (int32 Index = 0; Index < 4; ++Index)
 	{
 		if (!Resources[Index]) return false;
@@ -335,78 +383,20 @@ bool USkillLabSpatialExportSubsystem::CaptureCompositeFrame(const double TimeFro
 			};
 			DrawAxis(AxisHorizontal, FVector2D(42.0f, 64.0f), Index == 2 ? TEXT("+X forward") : TEXT("+Y right"), FColor(255, 190, 40));
 			DrawAxis(AxisVertical, FVector2D(112.0f, 64.0f), Index == 3 ? TEXT("+X forward") : TEXT("+Z up"), FColor(80, 210, 255));
-			const float ScalePixels = 100.0f * 640.0f / CaptureComponents[Index]->OrthoWidth;
-			const FVector2D ScaleStart(520.0f, 326.0f), ScaleEnd(520.0f + ScalePixels, 326.0f);
+			const double ViewWidthCm = CaptureComponents[Index]->OrthoWidth;
+			double ScaleCm = 100.0;
+			while (ScaleCm > ViewWidthCm * 0.5)
+				ScaleCm /= 10.0;
+			const double ScalePixels = ScaleCm * 640.0 / ViewWidthCm;
+			const FVector2D ScaleStart(FMath::Min(520.0, 600.0 - ScalePixels), 326.0);
+			const FVector2D ScaleEnd = ScaleStart + FVector2D(ScalePixels, 0.0);
 			FCanvasLineItem ScaleBar(ScaleStart, ScaleEnd); ScaleBar.SetColor(FColor::White); ScaleBar.LineThickness = 3.0f; Canvas.DrawItem(ScaleBar);
-			for (const float X : {ScaleStart.X, ScaleEnd.X})
+			for (const double X : {ScaleStart.X, ScaleEnd.X})
 			{
 				FCanvasLineItem Tick(FVector2D(X, 320.0f), FVector2D(X, 332.0f)); Tick.SetColor(FColor::White); Tick.LineThickness = 2.0f; Canvas.DrawItem(Tick);
 			}
-			FCanvasTextItem ScaleLabel(FVector2D(520.0f, 298.0f), FText::FromString(TEXT("100 cm")), GEngine->GetSmallFont(), FLinearColor::White);
+			FCanvasTextItem ScaleLabel(FVector2D(ScaleStart.X, 298.0), FText::FromString(FString::Printf(TEXT("%g cm"), ScaleCm)), GEngine->GetSmallFont(), FLinearColor::White);
 			ScaleLabel.EnableShadow(FLinearColor::Black); Canvas.DrawItem(ScaleLabel);
-			TArray<FVector> DrawnObjectPositions;
-			for (const TSharedPtr<FJsonObject>& Spatial : CaptureSpatialObservations)
-			{
-				FString SpatialEventId; Spatial->TryGetStringField(TEXT("event_id"), SpatialEventId);
-				if (!FMath::IsNearlyEqual(Spatial->GetNumberField(TEXT("time_from_request_seconds")), TimeFromRequest, 1e-6)) continue;
-				const TArray<TSharedPtr<FJsonValue>>* PositionValues = nullptr;
-				if (!Spatial->TryGetArrayField(TEXT("position_cm"), PositionValues) || !PositionValues || PositionValues->Num() != 3) continue;
-				const FVector ObjectPosition((*PositionValues)[0]->AsNumber(), (*PositionValues)[1]->AsNumber(), (*PositionValues)[2]->AsNumber());
-				FVector2D ObjectPixel; bool bObjectInFront = false;
-				ProjectOrthographic(Index, ObjectPosition, ObjectPixel, bObjectInFront);
-				FString ObjectBasis;
-				Spatial->TryGetStringField(TEXT("object_basis"), ObjectBasis);
-				const TSharedPtr<FJsonObject>* ReferenceValue = nullptr;
-				const TSharedPtr<FJsonObject>* ReferenceTransformValue = nullptr;
-				Spatial->TryGetObjectField(TEXT("reference"), ReferenceValue);
-				if (ReferenceValue && ReferenceValue->IsValid()) (*ReferenceValue)->TryGetObjectField(TEXT("world_transform"), ReferenceTransformValue);
-				FVector2D ReferencePixel; bool bReferenceInFront = false; bool bHasReference = false;
-				if (ReferenceTransformValue && ReferenceTransformValue->IsValid())
-				{
-					const TArray<TSharedPtr<FJsonValue>>* ReferenceValues = nullptr;
-					if ((*ReferenceTransformValue)->TryGetArrayField(TEXT("position_cm"), ReferenceValues) && ReferenceValues && ReferenceValues->Num() == 3)
-					{
-						const FVector ReferencePosition((*ReferenceValues)[0]->AsNumber(), (*ReferenceValues)[1]->AsNumber(), (*ReferenceValues)[2]->AsNumber());
-						bHasReference = ProjectOrthographic(Index, ReferencePosition, ReferencePixel, bReferenceInFront);
-					}
-				}
-				const bool bProjectileOriginObservation = ObjectBasis == TEXT("projectile_actor_origin");
-				FString ReferenceType;
-				if (ReferenceValue && ReferenceValue->IsValid()) (*ReferenceValue)->TryGetStringField(TEXT("type"), ReferenceType);
-				const TArray<TSharedPtr<FJsonValue>>* ReferencePositionValues = nullptr;
-				if (ReferenceTransformValue && ReferenceTransformValue->IsValid())
-					(*ReferenceTransformValue)->TryGetArrayField(TEXT("position_cm"), ReferencePositionValues);
-				const bool bReferenceIsSameActorOrigin = ReferenceTransformValue && ReferenceTransformValue->IsValid()
-					&& ReferenceType == TEXT("actor_root") && ReferencePositionValues && ReferencePositionValues->Num() == 3
-					&& FVector::DistSquared(ObjectPosition, FVector(
-						(*ReferencePositionValues)[0]->AsNumber(), (*ReferencePositionValues)[1]->AsNumber(),
-						(*ReferencePositionValues)[2]->AsNumber())) <= 1e-6;
-				if (bHasReference && bObjectInFront && !bProjectileOriginObservation && !bReferenceIsSameActorOrigin)
-				{
-					DrawCross(Canvas, ReferencePixel, FColor(40, 220, 255), true);
-				}
-				const bool bObjectPositionAlreadyDrawn = DrawnObjectPositions.ContainsByPredicate([&](const FVector& Existing)
-				{
-					return FVector::DistSquared(Existing, ObjectPosition) <= 1e-4;
-				});
-				if (bObjectInFront && !bProjectileOriginObservation && !bObjectPositionAlreadyDrawn)
-				{
-					DrawCross(Canvas, ObjectPixel, FColor(255, 70, 70), true);
-					DrawnObjectPositions.Add(ObjectPosition);
-				}
-				TSharedRef<FJsonObject> Projection = MakeShared<FJsonObject>();
-				Projection->SetStringField(TEXT("view_id"), ViewIds[Index]);
-				Projection->SetNumberField(TEXT("frame_time_from_request_seconds"), TimeFromRequest);
-				Projection->SetStringField(TEXT("event_id"), SpatialEventId);
-				Projection->SetStringField(TEXT("coordinate_system"), TEXT("pane_local_pixels"));
-				Projection->SetArrayField(TEXT("object_position_px"), {MakeShared<FJsonValueNumber>(ObjectPixel.X), MakeShared<FJsonValueNumber>(ObjectPixel.Y)});
-				Projection->SetBoolField(TEXT("object_in_front_of_camera"), bObjectInFront);
-				Projection->SetBoolField(TEXT("object_inside_pane"), ObjectPixel.X >= 0 && ObjectPixel.X < 640 && ObjectPixel.Y >= 0 && ObjectPixel.Y < 360);
-				if (bHasReference) Projection->SetArrayField(TEXT("reference_position_px"), {MakeShared<FJsonValueNumber>(ReferencePixel.X), MakeShared<FJsonValueNumber>(ReferencePixel.Y)});
-				else Projection->SetField(TEXT("reference_position_px"), MakeShared<FJsonValueNull>());
-				FPendingSpatialProjection& Pending = PendingSpatialProjections.AddDefaulted_GetRef();
-				Pending.Spatial = Spatial; Pending.Projection = Projection;
-			}
 		}
 		Canvas.Flush_GameThread();
 		FlushRenderingCommands();
@@ -441,30 +431,15 @@ bool USkillLabSpatialExportSubsystem::CaptureCompositeFrame(const double TimeFro
 		CaptureRingImages.Add(MoveTemp(Composite));
 		CaptureRingTimes.Add(TimeFromRequest);
 		CaptureRingCameraMetadata.Add(CameraMetadata);
-		while (CaptureRingTimes.Num() > 8) { CaptureRingTimes.RemoveAt(0); CaptureRingImages.RemoveAt(0); CaptureRingCameraMetadata.RemoveAt(0); }
+		CaptureRingSpatialStates.Add(MoveTemp(SpatialState));
+		while (CaptureRingTimes.Num() > 8) { CaptureRingTimes.RemoveAt(0); CaptureRingImages.RemoveAt(0); CaptureRingCameraMetadata.RemoveAt(0); CaptureRingSpatialStates.RemoveAt(0); }
 		if (CaptureBenchmarkLogsRemaining > 0)
 			UE_LOG(LogTemp, Warning, TEXT("[SpatialExport] benchmark composite thread=GameThread sim=%.6f cpu_total_ms=%.3f cpu_copy_ms=%.3f png_encode=deferred queue_depth=%d actual_sim_time=%.6f"), TimeFromRequest, (CompositeDone - CompositeStart) * 1000.0, (CompositeCopyDone - CompositeCopyStart) * 1000.0, CapturePendingAsyncFrames, TimeFromRequest);
 		if (CaptureBenchmarkLogsRemaining > 0) --CaptureBenchmarkLogsRemaining;
 		return true;
 	}
 	const bool bQueued = CaptureQueueCompositeFrame(Composite, TimeFromRequest, EventId, WindowId, TimeFromAnchor,
-		CameraMetadata, MoveTemp(EventIds));
-	if (bQueued && !PendingSpatialProjections.IsEmpty())
-	{
-		const int32 FrameIndex = CaptureFrameIndex;
-		const FString FrameId = FString::Printf(TEXT("frame-%04d"), FrameIndex);
-		for (FPendingSpatialProjection& Pending : PendingSpatialProjections)
-		{
-			Pending.Projection->SetStringField(TEXT("frame_id"), FrameId);
-			Pending.Projection->SetNumberField(TEXT("frame_index"), FrameIndex);
-			TArray<TSharedPtr<FJsonValue>> Existing;
-			const TArray<TSharedPtr<FJsonValue>>* ExistingValues = nullptr;
-			if (Pending.Spatial->TryGetArrayField(TEXT("diagnostic_projections"), ExistingValues) && ExistingValues)
-				Existing = *ExistingValues;
-			Existing.Add(MakeShared<FJsonValueObject>(Pending.Projection.ToSharedRef()));
-			Pending.Spatial->SetArrayField(TEXT("diagnostic_projections"), Existing);
-		}
-	}
+		CameraMetadata, MoveTemp(EventIds), &SpatialState);
 	if (CaptureBenchmarkLogsRemaining > 0)
 		UE_LOG(LogTemp, Warning, TEXT("[SpatialExport] benchmark_composite thread=GameThread step=%lld sim=%.9f total_capture_cpu_ms=%.3f copy_ms=%.3f event=%s window=%s queue_depth=%d png_encode=worker"),
 			CaptureWorldStepId, TimeFromRequest, (CompositeDone - CompositeStart) * 1000.0, (CompositeCopyDone - CompositeCopyStart) * 1000.0,
@@ -475,13 +450,14 @@ bool USkillLabSpatialExportSubsystem::CaptureCompositeFrame(const double TimeFro
 
 bool USkillLabSpatialExportSubsystem::CaptureQueueCompositeFrame(const TArray<FColor>& Composite, const double TimeFromRequest,
 	const FString& EventId, const FString& WindowId, const double TimeFromAnchor,
-	TSharedPtr<FJsonObject> CameraMetadata, TArray<FString> EventIds)
+	TSharedPtr<FJsonObject> CameraMetadata, TArray<FString> EventIds, const FCaptureFrameSpatialState* SpatialState)
 {
 	if (!bCaptureOutputDirectoryReady || WindowId.IsEmpty() || Composite.Num() != 1280 * 720) return false;
 	const int64 TimeKey = FMath::RoundToInt64(TimeFromRequest * 1000000.0);
 	if (CaptureQueuedFrameTimeKeys.Contains(TimeKey)) return false;
 	CaptureQueuedFrameTimeKeys.Add(TimeKey);
 	const int32 FrameIndex = ++CaptureFrameIndex;
+	if (SpatialState) CaptureFrameSpatialStates.Add(FrameIndex, *SpatialState);
 	const FString RelativePath = FString::Printf(TEXT("frames/frame-%04d.png"), FrameIndex);
 	const FString Path = FPaths::Combine(OutputDirectory, RelativePath);
 	CaptureFrameOwnerByIndex.Add(FrameIndex, WindowId);
@@ -551,6 +527,7 @@ void USkillLabSpatialExportSubsystem::DrainCaptureAsyncFrames(const bool bWaitFo
 			++CaptureNextCompletedFrameIndex;
 			if (!Completed.bSuccess)
 			{
+				CaptureFrameSpatialStates.Remove(Completed.FrameIndex);
 				CaptureLimitations.AddUnique(FString::Printf(TEXT("异步 PNG 写入失败：%s"), *Completed.RelativePath));
 				continue;
 			}
@@ -560,7 +537,10 @@ void USkillLabSpatialExportSubsystem::DrainCaptureAsyncFrames(const bool bWaitFo
 			if (const FString* RemappedOwner = CaptureFrameOwnerByIndex.Find(Completed.FrameIndex)) FinalWindowId = *RemappedOwner;
 			Frame->SetStringField(TEXT("window_id"), FinalWindowId);
 			Frame->SetNumberField(TEXT("frame_index"), Completed.FrameIndex);
+			Frame->SetStringField(TEXT("frame_id"), FString::Printf(TEXT("frame-%04d"), Completed.FrameIndex));
 			Frame->SetNumberField(TEXT("time_from_request_seconds"), Completed.TimeFromRequest);
+			const FCaptureFrameSpatialState* FrameState = CaptureFrameSpatialStates.Find(Completed.FrameIndex);
+			Frame->SetNumberField(TEXT("world_simulation_time_seconds"), FrameState ? FrameState->WorldTime : RequestWorldTime + Completed.TimeFromRequest);
 			double FinalAnchor = 0.0;
 			for (const TSharedPtr<FJsonObject>& Window : CaptureWindows)
 				if (Window->GetStringField(TEXT("window_id")) == FinalWindowId) { FinalAnchor = Window->GetNumberField(TEXT("anchor_time_from_request_seconds")); break; }

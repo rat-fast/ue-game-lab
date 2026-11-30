@@ -1,10 +1,15 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Engine/TargetPoint.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
+#include "../../../SkillLabCharacter.h"
+#include "SkillLabSkillFeedbackActor.h"
 #include "SkillLabSpatialExportSubsystem.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSkillLabSpatialExportCaptureFactsTest,
@@ -81,7 +86,17 @@ bool FSkillLabSpatialExportCaptureFactsTest::RunTest(const FString&)
 	QueueSubsystem->CaptureWindowScheduledTimes.Add(TEXT("impact"), {});
 	TArray<FColor> QueuePixels;
 	QueuePixels.SetNumZeroed(1280 * 720);
-	TestTrue(TEXT("First simulated timestamp enters the PNG queue"), QueueSubsystem->CaptureQueueCompositeFrame(QueuePixels, 1.0, TEXT("event-hit-a"), TEXT("impact"), 0.0));
+	QueueSubsystem->Target = TargetA;
+	QueueSubsystem->CaptureRingImages.Add(QueuePixels);
+	QueueSubsystem->CaptureRingTimes.Add(1.0);
+	QueueSubsystem->CaptureRingCameraMetadata.Add(nullptr);
+	QueueSubsystem->CaptureRingSpatialStates.Add(QueueSubsystem->CaptureFrameSpatialState());
+	QueueSubsystem->CaptureRingSpatialStates.Last().WorldTime = 1.0;
+	QueueSubsystem->CaptureEnsureWindow(TEXT("event-hit-b"), TEXT("target_hit"), 1.1);
+	TestEqual(TEXT("Event window queues the pre-event pixels"), QueueSubsystem->CaptureFrameIndex, 1);
+	const auto* RingState = QueueSubsystem->CaptureFrameSpatialStates.Find(1);
+	TestTrue(TEXT("Pre-event pixels carry the same tick's target state into the PNG queue"),
+		RingState && RingState->WorldTime == 1.0 && RingState->Actors.Contains(FObjectKey(TargetA)));
 	TestFalse(TEXT("Duplicate simulated microsecond timestamp is rejected"), QueueSubsystem->CaptureQueueCompositeFrame(QueuePixels, 1.0000004, FString(), TEXT("impact"), 0.0000004));
 	TestTrue(TEXT("Next unique simulated timestamp receives the next frame index"), QueueSubsystem->CaptureQueueCompositeFrame(QueuePixels, 1.1, FString(), TEXT("impact"), 0.1));
 	QueueSubsystem->DrainCaptureAsyncFrames(true);
@@ -116,6 +131,88 @@ bool FSkillLabSpatialExportCaptureFactsTest::RunTest(const FString&)
 		TestEqual(TEXT("Zero effect preserves known health before"), ResultSubsystem->CaptureEffects[0]->GetNumberField(TEXT("value_before")), 100.0);
 		TestEqual(TEXT("Zero effect preserves known health after"), ResultSubsystem->CaptureEffects[0]->GetNumberField(TEXT("value_after")), 100.0);
 	}
+
+	TStrongObjectPtr<USkillLabSpatialExportSubsystem> FeedbackSubsystem(NewObject<USkillLabSpatialExportSubsystem>(World.Get()));
+	FeedbackSubsystem->bCaptureIPC = true;
+	FeedbackSubsystem->Caster = TargetB;
+	FeedbackSubsystem->RequestId = 1;
+	FeedbackSubsystem->CapturedCastId = 1;
+	ASkillLabSkillFeedbackActor* Marker = World->SpawnActor<ASkillLabSkillFeedbackActor>();
+	if (!TestNotNull(TEXT("Feedback actor exists"), Marker))
+	{
+		World->DestroyWorld(false);
+		return false;
+	}
+	FSkillLabSkillResult BurningStarted = ZeroEffect;
+	BurningStarted.Event = ESkillLabSkillEvent::BuffApplied;
+	BurningStarted.SourceActor = TargetB;
+	BurningStarted.Reason = TEXT("BurningStarted");
+	BurningStarted.SubmissionKey.Id = FGuid::NewGuid();
+	BurningStarted.SubmissionKey.Operation = 1;
+	BurningStarted.EffectInstanceId = TEXT("burn-1");
+	BurningStarted.EffectOperationId = TEXT("operation-1");
+	FSkillLabSkillResult DamageApplied = BurningStarted;
+	DamageApplied.Event = ESkillLabSkillEvent::EffectApplied;
+	DamageApplied.Reason = TEXT("DamageOverTimeApplied");
+	FeedbackSubsystem->RecordCaptureSkillEvent(DamageApplied);
+
+	Marker->SetObservationSource(BurningStarted, TEXT("buff_marker"));
+	FSkillLabFeedbackObservation Created;
+	Created.Actor = Marker;
+	Created.Event = TEXT("feedback_created");
+	Created.WorldTimeSeconds = World->GetTimeSeconds();
+	FeedbackSubsystem->RecordFeedbackObservation(Created);
+	TestTrue(TEXT("Capture receives BuffApplied feedback before its skill callback"), FeedbackSubsystem->CaptureFeedbackPlacements.Contains(Marker));
+	bool bAmbiguous = false;
+	TestNull(TEXT("Matching target and effect identity cannot turn EffectApplied into BuffApplied"),
+		FeedbackSubsystem->FindCaptureFeedbackEvent(*Marker, 0.0, bAmbiguous));
+	TestFalse(TEXT("Different raw event kind is not an ambiguous candidate"), bAmbiguous);
+
+	FSkillLabSkillResult OtherTarget = BurningStarted;
+	OtherTarget.TargetActor = TargetB;
+	OtherTarget.TargetUnitId = 8;
+	FeedbackSubsystem->RecordCaptureSkillEvent(OtherTarget);
+	FSkillLabSkillResult OtherSubmission = BurningStarted;
+	OtherSubmission.SubmissionKey.Id = FGuid::NewGuid();
+	OtherSubmission.SubmissionKey.Operation = 2;
+	FeedbackSubsystem->RecordCaptureSkillEvent(OtherSubmission);
+	FSkillLabSkillResult OtherInstance = BurningStarted;
+	OtherInstance.EffectInstanceId = TEXT("burn-2");
+	FeedbackSubsystem->RecordCaptureSkillEvent(OtherInstance);
+	TestNull(TEXT("Target, submission and effect instance must all agree"),
+		FeedbackSubsystem->FindCaptureFeedbackEvent(*Marker, 0.0, bAmbiguous));
+
+	FeedbackSubsystem->RecordCaptureSkillEvent(BurningStarted);
+	const auto* FeedbackMatch = FeedbackSubsystem->FindCaptureFeedbackEvent(*Marker, 0.0, bAmbiguous);
+	if (TestNotNull(TEXT("The exact BuffApplied event resolves"), FeedbackMatch))
+	{
+		TestEqual(TEXT("The raw event selects BurningStarted"), FeedbackMatch->EventId,
+			FeedbackSubsystem->CaptureTimeline.Last()->GetStringField(TEXT("event_id")));
+		TestEqual(TEXT("BuffApplied still has the public effect_applied type"),
+			FeedbackSubsystem->CaptureTimeline.Last()->GetStringField(TEXT("event_type")), FString(TEXT("effect_applied")));
+	}
+	FeedbackSubsystem->RecordCaptureSkillEvent(BurningStarted);
+	TestNull(TEXT("Indistinguishable events do not produce an arbitrary match"),
+		FeedbackSubsystem->FindCaptureFeedbackEvent(*Marker, 0.0, bAmbiguous));
+	TestTrue(TEXT("The ambiguous match is reported"), bAmbiguous);
+
+	FSkillLabSkillResult GroundSelected;
+	GroundSelected.Event = ESkillLabSkillEvent::TargetSelected;
+	GroundSelected.bSuccess = true;
+	GroundSelected.RequestId = 1;
+	GroundSelected.CastId = 1;
+	GroundSelected.SourceActor = TargetB;
+	GroundSelected.TargetLocation = FVector(20.0, 40.0, 0.0);
+	FeedbackSubsystem->RecordCaptureSkillEvent(GroundSelected);
+	Marker->SetObservationSource(GroundSelected, TEXT("ground_marker"));
+	FeedbackMatch = FeedbackSubsystem->FindCaptureFeedbackEvent(*Marker, 0.0, bAmbiguous);
+	if (TestNotNull(TEXT("TargetSelected ground marker resolves after its skill callback"), FeedbackMatch))
+		TestEqual(TEXT("Ground marker retains TargetSelected"), FeedbackMatch->EventId,
+			FeedbackSubsystem->CaptureTimeline.Last()->GetStringField(TEXT("event_id")));
+	GroundSelected.TargetLocation.X += 100.0;
+	Marker->SetObservationSource(GroundSelected, TEXT("ground_marker"));
+	TestNull(TEXT("A different ground point cannot claim the TargetSelected event"),
+		FeedbackSubsystem->FindCaptureFeedbackEvent(*Marker, 0.0, bAmbiguous));
 
 	TStrongObjectPtr<USkillLabSpatialExportSubsystem> ReleaseSubsystem(NewObject<USkillLabSpatialExportSubsystem>(World.Get()));
 	ReleaseSubsystem->bCaptureIPC = true;
@@ -155,6 +252,181 @@ bool FSkillLabSpatialExportCaptureFactsTest::RunTest(const FString&)
 		TestEqual(TEXT("X offset comes from the supplied definition"), Value[0]->AsNumber(), 80.0);
 		TestEqual(TEXT("Y offset comes from the supplied definition"), Value[1]->AsNumber(), 0.0);
 		TestEqual(TEXT("Z offset comes from the supplied definition"), Value[2]->AsNumber(), 70.0);
+	}
+	FActorSpawnParameters SpawnParameters;
+	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ASkillLabCharacter* FrameTargetA = World->SpawnActor<ASkillLabCharacter>(
+		ASkillLabCharacter::StaticClass(), FTransform(FVector(125.0, -40.0, 90.0)), SpawnParameters);
+	if (!TestNotNull(TEXT("Training character target spawned"), FrameTargetA))
+	{
+		World->DestroyWorld(false);
+		return false;
+	}
+	FrameTargetA->ConfigureAsTrainingDummy();
+	UCapsuleComponent* Capsule = FrameTargetA->GetCapsuleComponent();
+	const UStaticMeshComponent* TrainingBody = FindObjectFast<UStaticMeshComponent>(FrameTargetA, FName(TEXT("TrainingDummyBody")));
+	if (!TestNotNull(TEXT("Training character capsule exists"), Capsule)
+		|| !TestNotNull(TEXT("Training character body exists"), TrainingBody)
+		|| !TestNotNull(TEXT("Training character body mesh exists"), TrainingBody->GetStaticMesh().Get()))
+	{
+		World->DestroyWorld(false);
+		return false;
+	}
+	const FString CapsulePath = Capsule->GetPathName();
+	const FString TrainingBodyPath = TrainingBody->GetPathName();
+	const FBox TrainingBodyBounds = TrainingBody->GetStaticMesh()->GetBoundingBox();
+	FrameTargetA->SetActorScale3D(FVector(1.25));
+	Capsule->SetCapsuleSize(32.0f, 60.0f, false);
+
+	TStrongObjectPtr<USkillLabSpatialExportSubsystem> FrameSubsystem(NewObject<USkillLabSpatialExportSubsystem>(World.Get()));
+	FrameSubsystem->RunId = TEXT("frame-association-test");
+	FrameSubsystem->Target = FrameTargetA;
+	FrameSubsystem->PreparedTargets.Add(TargetB);
+	const auto CaptureState = [&](int32 Index, double Time)
+	{
+		USkillLabSpatialExportSubsystem::FCaptureFrameSpatialState State = FrameSubsystem->CaptureFrameSpatialState();
+		State.WorldTime = Time;
+		FrameSubsystem->CaptureFrameSpatialStates.Add(Index, MoveTemp(State));
+	};
+	const auto CompleteFrame = [&](int32 Index, double Time, bool bSuccess, const TArray<FString>& Events = {})
+	{
+		USkillLabSpatialExportSubsystem::FCaptureAsyncFrameResult Result;
+		Result.FrameIndex = Index;
+		Result.RelativePath = FString::Printf(TEXT("frames/frame-%04d.png"), Index);
+		Result.WindowId = TEXT("impact");
+		Result.TimeFromRequest = Time;
+		Result.bSuccess = bSuccess;
+		Result.EventIds = Events;
+		FrameSubsystem->CaptureAsyncFrameResults.Enqueue(MoveTemp(Result));
+		FrameSubsystem->DrainCaptureAsyncFrames(false);
+	};
+
+	CaptureState(1, 0.4);
+	CompleteFrame(1, 0.4, true);
+	FrameTargetA->SetActorLocation(FVector(200.0, -40.0, 90.0));
+	Capsule->SetCapsuleSize(36.0f, 68.0f, false);
+	TargetB->SetActorLocation(FVector(700.0, 55.0, 90.0));
+
+	FSkillLabSkillResult Hit;
+	Hit.Event = ESkillLabSkillEvent::Hit;
+	Hit.TargetActor = FrameTargetA;
+	Hit.TargetUnitId = 7;
+	FrameSubsystem->RecordCaptureSkillSpatialObservation(Hit, TEXT("event-hit-a"), TEXT("target_hit"), 0.5, false, false);
+	Hit.TargetActor = TargetB;
+	Hit.TargetUnitId = 8;
+	FrameSubsystem->RecordCaptureSkillSpatialObservation(Hit, TEXT("event-hit-b"), TEXT("target_hit"), 0.5, false, false);
+	FrameSubsystem->RecordCaptureSkillSpatialObservation(Hit, TEXT("event-effect-b"), TEXT("effect_applied"), 0.5, false, false);
+
+	AActor* LateObject = World->SpawnActor<ATargetPoint>(ATargetPoint::StaticClass(), FTransform(FVector(960.0, 0.0, 90.0)));
+	TSharedRef<FJsonObject> LateObservation = MakeShared<FJsonObject>();
+	LateObservation->SetStringField(TEXT("event_id"), TEXT("event-spawn"));
+	LateObservation->SetStringField(TEXT("event_type"), TEXT("object_spawned"));
+	LateObservation->SetStringField(TEXT("object_id"), LateObject->GetPathName());
+	LateObservation->SetStringField(TEXT("object_basis"), TEXT("projectile_actor_origin"));
+	LateObservation->SetNumberField(TEXT("time_from_request_seconds"), 0.5);
+	FrameSubsystem->RegisterCaptureSpatialObservation(LateObservation, LateObject, nullptr);
+	CaptureState(2, 0.5);
+
+	FrameTargetA->SetActorLocation(FVector(250.0, -40.0, 90.0));
+	Capsule->SetCapsuleSize(40.0f, 76.0f, false);
+	FrameTargetA->SetActorHiddenInGame(true);
+	TargetB->SetActorLocation(FVector(750.0, 55.0, 90.0));
+	LateObject->Destroy();
+	CaptureState(3, 0.53);
+	CaptureState(4, 0.6);
+	CompleteFrame(4, 0.6, true);
+	CompleteFrame(3, 0.53, false);
+	TestEqual(TEXT("Out-of-order completions wait for the anchor"), FrameSubsystem->CaptureFrames.Num(), 1);
+	FrameSubsystem->CaptureLateAnchorEventIds.Add(500000, {TEXT("event-effect-b")});
+	CompleteFrame(2, 0.5, true, {TEXT("event-hit-a"), TEXT("event-hit-b"), TEXT("event-spawn")});
+
+	// Later actor state must never leak into already captured pixels.
+	FrameTargetA->SetActorLocation(FVector(999.0, -40.0, 90.0));
+	Capsule->SetCapsuleSize(48.0f, 92.0f, false);
+	FrameTargetA->SetActorHiddenInGame(false);
+	TargetB->SetActorLocation(FVector(999.0, 55.0, 90.0));
+	FrameSubsystem->FinalizeCaptureFrameSpatialSamples();
+	const auto& Frames = FrameSubsystem->CaptureFrames;
+	TestEqual(TEXT("Only the three successfully written PNGs publish facts"), Frames.Num(), 3);
+	if (Frames.Num() == 3)
+	{
+		TestEqual(TEXT("The same anchor retains all same-time events"), Frames[1]->GetArrayField(TEXT("event_ids")).Num(), 4);
+		TestEqual(TEXT("Failed frame index is absent"), Frames[2]->GetIntegerField(TEXT("frame_index")), 4);
+		TestFalse(TEXT("Failed frame drops its private snapshot"), FrameSubsystem->CaptureFrameSpatialStates.Contains(3));
+		const double SampleTimes[] = {0.4, 0.5, 0.6};
+		const double ExpectedX[][3] = {{125.0, 620.0, 620.0}, {200.0, 700.0, 700.0}, {250.0, 750.0, 750.0}};
+		const FString EventIds[] = {TEXT("event-hit-a"), TEXT("event-hit-b"), TEXT("event-effect-b")};
+		const FString UnitIds[] = {TEXT("7"), TEXT("8"), TEXT("8")};
+		const FString ActorPaths[] = {FrameTargetA->GetPathName(), TargetB->GetPathName(), TargetB->GetPathName()};
+		const double CapsuleRadii[] = {40.0, 45.0, 50.0};
+		const double CapsuleHalfHeights[] = {75.0, 85.0, 95.0};
+		for (int32 FrameIndex = 0; FrameIndex < Frames.Num(); ++FrameIndex)
+		{
+			const auto& Samples = Frames[FrameIndex]->GetArrayField(TEXT("spatial_samples"));
+			TestEqual(TEXT("Pre-spawn frame has only target samples"), Samples.Num(), FrameIndex == 0 ? 3 : 4);
+			for (int32 TargetIndex = 0; TargetIndex < UE_ARRAY_COUNT(EventIds) && Samples.IsValidIndex(TargetIndex); ++TargetIndex)
+			{
+				const FJsonObject& Sample = *Samples[TargetIndex]->AsObject();
+				// These are separate Hit/Effect observations even when they use the same actor.
+				TestEqual(TEXT("Spatial sample keeps the anchor event"), Sample.GetStringField(TEXT("event_id")), EventIds[TargetIndex]);
+				TestEqual(TEXT("Spatial sample keeps its numeric unit identity"), Sample.GetStringField(TEXT("object_id")), UnitIds[TargetIndex]);
+				TestEqual(TEXT("Spatial sample uses the original frame time"), Sample.GetNumberField(TEXT("world_simulation_time_seconds")), SampleTimes[FrameIndex]);
+				TestEqual(TEXT("Spatial sample records an available object"), Sample.GetStringField(TEXT("status")), FString(TEXT("available")));
+				const auto& Origin = Sample.GetObjectField(TEXT("actor_origin"));
+				const auto& Reference = Sample.GetObjectField(TEXT("reference"));
+				TestEqual(TEXT("Spatial sample uses its own frozen actor location"), Origin->GetArrayField(TEXT("position_cm"))[0]->AsNumber(), ExpectedX[FrameIndex][TargetIndex]);
+				TestEqual(TEXT("Reference retains the authoritative actor path"), Reference->GetStringField(TEXT("identity")), ActorPaths[TargetIndex]);
+				TestEqual(TEXT("Reference uses the same frozen transform"), Reference->GetObjectField(TEXT("world_transform"))->GetArrayField(TEXT("position_cm"))[0]->AsNumber(), ExpectedX[FrameIndex][TargetIndex]);
+				const auto& Visual = Sample.GetObjectField(TEXT("visual"));
+				const auto& Collision = Sample.GetObjectField(TEXT("collision"));
+				if (TargetIndex == 0)
+				{
+					TestEqual(TEXT("Character capsule keeps its component identity"), Collision->GetStringField(TEXT("component_id")), CapsulePath);
+					TestEqual(TEXT("Frame has its original scaled capsule radius"), Collision->GetNumberField(TEXT("capsule_radius_cm")), CapsuleRadii[FrameIndex]);
+					TestEqual(TEXT("Frame has its original scaled capsule half height"), Collision->GetNumberField(TEXT("capsule_half_height_cm")), CapsuleHalfHeights[FrameIndex]);
+					const TSharedPtr<FJsonObject>* CollisionTransform = nullptr;
+					if (TestTrue(TEXT("Character capsule has a readable frame transform"), Collision->TryGetObjectField(TEXT("world_transform"), CollisionTransform)))
+						TestEqual(TEXT("Capsule transform is frozen with the target"), (*CollisionTransform)->GetArrayField(TEXT("position_cm"))[0]->AsNumber(), ExpectedX[FrameIndex][TargetIndex]);
+					if (FrameIndex < 2)
+					{
+						TestEqual(TEXT("Visible training body supplies the visual"), Visual->GetStringField(TEXT("component_id")), TrainingBodyPath);
+						const TSharedPtr<FJsonObject>* VisualTransform = nullptr;
+						if (TestTrue(TEXT("Training body has a readable frame transform"), Visual->TryGetObjectField(TEXT("world_transform"), VisualTransform)))
+							TestEqual(TEXT("Training body transform is frozen with the target"), (*VisualTransform)->GetArrayField(TEXT("position_cm"))[0]->AsNumber(), ExpectedX[FrameIndex][TargetIndex]);
+						const TArray<TSharedPtr<FJsonValue>>* Center = nullptr;
+						const TArray<TSharedPtr<FJsonValue>>* Extent = nullptr;
+						if (TestTrue(TEXT("Visual snapshot has local resource bounds"),
+							Visual->TryGetArrayField(TEXT("local_bounds_center_cm"), Center) && Center->Num() == 3
+							&& Visual->TryGetArrayField(TEXT("local_bounds_extent_cm"), Extent) && Extent->Num() == 3))
+						{
+							TestEqual(TEXT("Local bounds retain the mesh center"), (*Center)[2]->AsNumber(), TrainingBodyBounds.GetCenter().Z);
+							TestEqual(TEXT("Local bounds retain the unscaled mesh extent"), (*Extent)[2]->AsNumber(), TrainingBodyBounds.GetExtent().Z);
+						}
+					}
+					else
+						TestEqual(TEXT("A hidden target frame has unavailable visual"), Visual->GetStringField(TEXT("status")), FString(TEXT("unavailable")));
+				}
+				else
+				{
+					TestEqual(TEXT("Target without visual has unavailable visual"), Visual->GetStringField(TEXT("status")), FString(TEXT("unavailable")));
+					TestEqual(TEXT("Target without capsule has unavailable collision"), Collision->GetStringField(TEXT("status")), FString(TEXT("unavailable")));
+				}
+			}
+		}
+		const auto& LateRefs = LateObservation->GetArrayField(TEXT("frame_samples"));
+		TestEqual(TEXT("Late observation references only successful PNGs"), LateRefs.Num(), 3);
+		if (LateRefs.Num() == 3)
+		{
+			TestEqual(TEXT("Frame before object creation has no object sample"), LateRefs[0]->AsObject()->GetStringField(TEXT("status")), FString(TEXT("not_sampled")));
+			TestEqual(TEXT("Force-completed later PNG retains its own frame ID"), LateRefs[2]->AsObject()->GetStringField(TEXT("frame_id")), FString(TEXT("frame-0004")));
+		}
+		const auto& AnchorSamples = Frames[1]->GetArrayField(TEXT("spatial_samples"));
+		const auto& PostSamples = Frames[2]->GetArrayField(TEXT("spatial_samples"));
+		if (AnchorSamples.Num() == 4 && PostSamples.Num() == 4)
+		{
+			TestEqual(TEXT("Live spawned object is sampled at its anchor"), AnchorSamples[3]->AsObject()->GetStringField(TEXT("status")), FString(TEXT("available")));
+			TestEqual(TEXT("Destroyed object does not inherit its last transform"), PostSamples[3]->AsObject()->GetStringField(TEXT("status")), FString(TEXT("unavailable")));
+		}
 	}
 	World->DestroyWorld(false);
 	return true;

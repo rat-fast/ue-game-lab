@@ -191,40 +191,9 @@ void USkillLabSpatialExportSubsystem::RecordFeedbackObservation(const FSkillLabF
 		ObservedFeedbackPaths.Add(Actor, Actor->GetPathName());
 		if (bCaptureIPC && !Actor->GetObservedBindingName().IsNone())
 		{
-			const FString ObservedEvent = Actor->GetObservedEventName().ToString();
-			FString ExpectedType;
-			ESkillLabSkillEvent EventKind = ESkillLabSkillEvent::Completed;
-			if (ObservedEvent.Contains(TEXT("TargetSelected"))) { ExpectedType = TEXT("target_selected"); EventKind = ESkillLabSkillEvent::TargetSelected; }
-			else if (ObservedEvent.Contains(TEXT("Hit"))) { ExpectedType = TEXT("target_hit"); EventKind = ESkillLabSkillEvent::Hit; }
-			else if (ObservedEvent.Contains(TEXT("EffectApplied"))) { ExpectedType = TEXT("effect_applied"); EventKind = ESkillLabSkillEvent::EffectApplied; }
-			else if (ObservedEvent.Contains(TEXT("BuffApplied"))) { ExpectedType = TEXT("effect_applied"); EventKind = ESkillLabSkillEvent::BuffApplied; }
-			if (!ExpectedType.IsEmpty())
-			{
-				for (const TSharedPtr<FJsonObject>& EventRecord : CaptureTimeline)
-				{
-					if (EventRecord->GetStringField(TEXT("event_type")) != ExpectedType
-						|| EventRecord->GetNumberField(TEXT("request_id")) != Actor->GetObservedRequestId()
-						|| EventRecord->GetNumberField(TEXT("cast_id")) != Actor->GetObservedCastId()) continue;
-					const FString EventId = EventRecord->GetStringField(TEXT("event_id"));
-					const bool bAlreadyRecorded = CaptureSpatialObservations.ContainsByPredicate([&](const TSharedPtr<FJsonObject>& Spatial)
-					{
-						FString ExistingEvent, ExistingObject;
-						return Spatial.IsValid() && Spatial->TryGetStringField(TEXT("event_id"), ExistingEvent)
-							&& Spatial->TryGetStringField(TEXT("object_id"), ExistingObject)
-							&& ExistingEvent == EventId && ExistingObject == Actor->GetPathName();
-					});
-					if (bAlreadyRecorded) break;
-					FSkillLabSkillResult Context;
-					Context.Event = EventKind; Context.bSuccess = true; Context.bEffectApplied = EventKind == ESkillLabSkillEvent::EffectApplied || EventKind == ESkillLabSkillEvent::BuffApplied;
-					Context.RequestId = Actor->GetObservedRequestId(); Context.CastId = Actor->GetObservedCastId();
-					Context.SourceActor = Actor->GetObservedSourceActor(); Context.TargetActor = Actor->GetObservedTargetActor();
-					Context.RelatedActor = Actor->GetObservedRelatedActor();
-					if (Actor->HasObservedTargetLocation()) Context.TargetLocation = Actor->GetObservedTargetLocation();
-					RecordCaptureSpatialFeedbackActor(Actor, Context, EventId, EventRecord->GetNumberField(TEXT("time_from_request_seconds")));
-					CaptureEnsureWindow(EventId, ExpectedType, EventRecord->GetNumberField(TEXT("time_from_request_seconds")));
-					break;
-				}
-			}
+			FCaptureFeedbackPlacement& Placement = CaptureFeedbackPlacements.FindOrAdd(Actor);
+			Placement.Time = FMath::Max(0.0, Observation.WorldTimeSeconds - RequestWorldTime);
+			MatchCaptureFeedbackPlacement(*Actor, Placement);
 		}
 	}
 	if (Observation.Event == TEXT("feedback_removed") && SubmissionId.IsValid()) RemovedFeedbackIds.Add(SubmissionId);

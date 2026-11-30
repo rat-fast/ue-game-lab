@@ -92,6 +92,13 @@ def fields(value, names, label):
         raise CaptureError(f"{label} 字段不符合 schema v1")
 
 
+def schema_fields(value, required, optional, label):
+    required = set(required.split() if isinstance(required, str) else required)
+    optional = set(optional.split() if isinstance(optional, str) else optional)
+    if not isinstance(value, dict) or not required <= value.keys() or value.keys() - required - optional:
+        raise CaptureError(f"{label} 字段不符合 schema v1")
+
+
 def number(value, label, minimum=None):
     if type(value) not in (int, float) or not math.isfinite(value) or (minimum is not None and value < minimum):
         raise CaptureError(f"{label} 必须是有效有限数值")
@@ -112,6 +119,101 @@ def vector(value, label, nullable=True, length=3):
         raise CaptureError(f"{label} 必须是 {length} 分量数组或 null")
     for component in value:
         number(component, label)
+
+
+def validate_transform(value, label, *, scale=True):
+    names = "position_cm rotation_pitch_yaw_roll_deg scale" if scale else "position_cm rotation_pitch_yaw_roll_deg"
+    fields(value, names, label)
+    for key in names.split():
+        vector(value[key], f"{label}.{key}", nullable=False)
+
+
+def validate_component_sample(component, label):
+    schema_fields(component, "status world_transform",
+                  "component_id local_bounds_center_cm local_bounds_extent_cm sphere_radius_cm capsule_radius_cm capsule_half_height_cm",
+                  label)
+    if component["status"] not in {"available", "unavailable", "not_applicable"}:
+        raise CaptureError(f"{label}.status 错误")
+    text(component.get("component_id"), f"{label}.component_id", nullable=True)
+    if component["world_transform"] is not None:
+        validate_transform(component["world_transform"], f"{label}.world_transform")
+    if component["status"] == "available" and component["world_transform"] is None:
+        raise CaptureError(f"{label} available 时必须有 world_transform")
+    if component["status"] == "available":
+        text(component.get("component_id"), f"{label}.component_id")
+    for key in ("local_bounds_center_cm", "local_bounds_extent_cm"):
+        if key in component and component[key] is not None:
+            vector(component[key], f"{label}.{key}", nullable=False)
+    for key in ("sphere_radius_cm", "capsule_radius_cm", "capsule_half_height_cm"):
+        if component.get(key) is not None:
+            number(component[key], f"{label}.{key}", 0)
+
+
+def validate_frame_spatial_sample(sample, run_id, label):
+    schema_fields(sample,
+                  "event_id event_type object_id object_basis time_from_request_seconds world_simulation_time_seconds run_id measurement status actor_origin visual collision reference",
+                  "actor_origin_status missing_reason", label)
+    for key in ("event_id", "event_type", "object_id", "run_id", "measurement"):
+        text(sample[key], f"{label}.{key}")
+    text(sample["object_basis"], f"{label}.object_basis", nullable=True)
+    text(sample.get("actor_origin_status"), f"{label}.actor_origin_status", nullable=True)
+    text(sample.get("missing_reason"), f"{label}.missing_reason", nullable=True)
+    if sample["run_id"] != run_id or sample["status"] not in {"available", "unavailable"}:
+        raise CaptureError(f"{label} RunId 或 status 错误")
+    number(sample["time_from_request_seconds"], f"{label}.time_from_request_seconds")
+    number(sample["world_simulation_time_seconds"], f"{label}.world_simulation_time_seconds")
+    if sample["actor_origin"] is not None:
+        validate_transform(sample["actor_origin"], f"{label}.actor_origin")
+    if sample["status"] == "available" and sample["actor_origin"] is None:
+        raise CaptureError(f"{label} available 时必须有 actor_origin")
+    validate_component_sample(sample["visual"], f"{label}.visual")
+    validate_component_sample(sample["collision"], f"{label}.collision")
+    reference = sample["reference"]
+    schema_fields(reference, "status world_transform", "type identity measurement", f"{label}.reference")
+    if reference["status"] not in {"available", "unavailable", "not_applicable"}:
+        raise CaptureError(f"{label}.reference.status 错误")
+    for key in ("type", "identity", "measurement"):
+        if key in reference:
+            text(reference[key], f"{label}.reference.{key}", nullable=True)
+    if reference["world_transform"] is not None:
+        validate_transform(reference["world_transform"], f"{label}.reference.world_transform")
+    if reference["status"] == "available" and reference["world_transform"] is None:
+        raise CaptureError(f"{label}.reference available 时必须有 world_transform")
+
+
+def validate_orthographic_width(value, label):
+    if number(value, label) <= 0:
+        raise CaptureError(f"{label} 必须为正数")
+
+
+def validate_camera_view(camera, label):
+    schema_fields(camera, "view_id projection pane_rect_px camera_transform horizontal_axis vertical_axis horizontal_fov_deg orthographic_width_cm",
+                  "center_cm center_explicit orthographic_width_explicit", label)
+    if camera["view_id"] not in {"player", "front", "side", "top"}:
+        raise CaptureError(f"{label}.view_id 未知")
+    expected_rects = {"player": [0, 0, 640, 360], "front": [640, 0, 640, 360],
+                      "side": [0, 360, 640, 360], "top": [640, 360, 640, 360]}
+    if camera["pane_rect_px"] != expected_rects[camera["view_id"]]:
+        raise CaptureError(f"{label}.pane_rect_px 错误")
+    validate_transform(camera["camera_transform"], f"{label}.camera_transform", scale=False)
+    if camera["view_id"] == "player":
+        if (camera["projection"] != "perspective" or camera["orthographic_width_cm"] is not None
+                or camera["horizontal_axis"] not in (None, "")
+                or camera["vertical_axis"] not in (None, "")):
+            raise CaptureError(f"{label} player 投影字段错误")
+        number(camera["horizontal_fov_deg"], f"{label}.horizontal_fov_deg", 0.000001)
+        if camera["horizontal_fov_deg"] >= 180:
+            raise CaptureError(f"{label}.horizontal_fov_deg 超出范围")
+    else:
+        axes = {"front": ("character_right", "world_up"), "side": ("character_forward", "world_up"),
+                "top": ("character_right", "character_forward")}
+        if (camera["projection"] != "orthographic" or camera["horizontal_fov_deg"] is not None
+                or (camera["horizontal_axis"], camera["vertical_axis"]) != axes[camera["view_id"]]):
+            raise CaptureError(f"{label} 诊断视图投影/轴向错误")
+        validate_orthographic_width(camera["orthographic_width_cm"], f"{label}.orthographic_width_cm")
+        vector(camera.get("center_cm"), f"{label}.center_cm", nullable=False)
+        if type(camera.get("center_explicit")) is not bool or type(camera.get("orthographic_width_explicit")) is not bool:
+            raise CaptureError(f"{label} 取景覆盖标记必须为布尔值")
 
 
 def identity_message(message, request, run_id):
@@ -218,7 +320,10 @@ def empty_facts(identity, request, run_id, started):
             "horizontal_axis": None if index == 0 else "character_forward" if vid == "side" else "character_right",
             "vertical_axis": None if index == 0 else "character_forward" if vid == "top" else "world_up",
             "camera_transform": {"position_cm": None, "rotation_pitch_yaw_roll_deg": None},
-            "horizontal_fov_deg": None, "orthographic_width_cm": None})
+            "horizontal_fov_deg": None, "orthographic_width_cm": None,
+            **({"center_cm": None,
+                "center_source": "frame_caster_actor_origin_or_request_override",
+                "orthographic_width_source": "frame_default_or_request_override"} if index else {})})
     return facts
 
 
@@ -251,7 +356,7 @@ def validate_facts(facts, identity, run_id):
         "effective_parameters": "name label value unit meaning source",
         "timeline": "event_id event_type time_from_request_seconds request_id cast_id target_id result target_actor_path submission_id effect_instance_id effect_operation_id",
         "effects": "event_id request_id cast_id target_id target_actor_path submission_id effect_instance_id effect_operation_id effect_type requested_amount actual_amount value_before value_after time_from_request_seconds",
-        "spatial_observations": "event_id event_type time_from_request_seconds object_id position_cm rotation_pitch_yaw_roll_deg direction_vector coordinate_space reference_description object_basis reference relative_transform effective_configuration visual collision diagnostic_projections",
+        "spatial_observations": "event_id event_type time_from_request_seconds object_id position_cm rotation_pitch_yaw_roll_deg direction_vector coordinate_space reference_description object_basis reference relative_transform effective_configuration visual collision diagnostic_projections frame_samples",
     }
     for key, names in record_fields.items():
         if not isinstance(facts[key], list):
@@ -292,10 +397,15 @@ def validate_facts(facts, identity, run_id):
             if effect[key] is not None:
                 number(effect[key], key)
         number(effect["time_from_request_seconds"], "effect.time")
+    spatial_by_identity = {}
     for spatial in facts["spatial_observations"]:
         event = events.get(spatial["event_id"])
         if not event or any(spatial[k] != event[k] for k in ("event_type", "time_from_request_seconds")):
             raise CaptureError("spatial_observations 未对应真实 timeline 事件")
+        identity_key = (spatial["event_id"], spatial["object_id"])
+        if identity_key in spatial_by_identity:
+            raise CaptureError("spatial_observations event/object 身份重复")
+        spatial_by_identity[identity_key] = spatial
         for key in ("position_cm", "rotation_pitch_yaw_roll_deg", "direction_vector"):
             vector(spatial[key], key)
         if spatial["position_cm"] is not None:
@@ -326,6 +436,34 @@ def validate_facts(facts, identity, run_id):
                 raise CaptureError(f"spatial.{key} 必须是对象或 null")
         if not isinstance(spatial["diagnostic_projections"], list):
             raise CaptureError("spatial.diagnostic_projections 必须是数组")
+        if not isinstance(spatial["frame_samples"], list):
+            raise CaptureError("spatial.frame_samples 必须是数组")
+        seen_sample_frames = set()
+        for sample_ref in spatial["frame_samples"]:
+            schema_fields(sample_ref,
+                          "frame_id frame_index frame_time_from_request_seconds sample_time_from_request_seconds time_delta_seconds measurement",
+                          "status", "spatial.frame_sample")
+            text(sample_ref["frame_id"], "spatial.frame_sample.frame_id")
+            text(sample_ref["measurement"], "spatial.frame_sample.measurement")
+            if type(sample_ref["frame_index"]) is not int or sample_ref["frame_index"] < 1:
+                raise CaptureError("spatial.frame_sample.frame_index 必须为正整数")
+            if sample_ref["frame_id"] in seen_sample_frames:
+                raise CaptureError("spatial.frame_samples frame_id 重复")
+            seen_sample_frames.add(sample_ref["frame_id"])
+            frame_time = sample_ref["frame_time_from_request_seconds"]
+            sample_time = sample_ref["sample_time_from_request_seconds"]
+            time_delta = sample_ref["time_delta_seconds"]
+            number(frame_time, "spatial.frame_sample.frame_time")
+            if sample_ref.get("status") == "not_sampled":
+                if sample_time is not None or time_delta is not None:
+                    raise CaptureError("not_sampled frame_sample 的样本时间和差值必须为 null")
+            else:
+                if "status" in sample_ref or sample_time is None or time_delta is None:
+                    raise CaptureError("已采样 frame_sample 必须带样本时间和差值")
+                number(sample_time, "spatial.frame_sample.sample_time")
+                number(time_delta, "spatial.frame_sample.time_delta")
+                if abs(sample_time - frame_time - time_delta) > 1e-6:
+                    raise CaptureError("frame_sample 时间差与帧/样本时间不一致")
         for projection in spatial["diagnostic_projections"]:
             fields(projection, "view_id frame_time_from_request_seconds event_id coordinate_system object_position_px object_in_front_of_camera object_inside_pane reference_position_px frame_id frame_index", "spatial.diagnostic_projection")
             if projection["view_id"] not in {"front", "side", "top"} or projection["coordinate_system"] != "pane_local_pixels":
@@ -350,33 +488,40 @@ def validate_facts(facts, identity, run_id):
         if capture[key] is not None:
             number(capture[key], key)
     view_ids = []
+    views_by_id = {}
     for view in capture["views"]:
-        fields(view, "view_id view_type projection pane_rect_px horizontal_axis vertical_axis camera_transform horizontal_fov_deg orthographic_width_cm", "view")
+        schema_fields(view,
+                      "view_id view_type projection pane_rect_px horizontal_axis vertical_axis camera_transform horizontal_fov_deg orthographic_width_cm",
+                      "center_cm center_source orthographic_width_source", "view")
         vid = view["view_id"]
         if vid not in ("player", "front", "side", "top"):
             raise CaptureError("未知视图")
         view_ids.append(vid)
+        views_by_id[vid] = view
         index = ("player", "front", "side", "top").index(vid)
         expected_rect = [[0, 0, 640, 360], [640, 0, 640, 360], [0, 360, 640, 360], [640, 360, 640, 360]][index]
         if view["pane_rect_px"] != expected_rect or view["view_type"] != ("player_game_view" if index == 0 else "diagnostic_orthographic"):
             raise CaptureError("视图类型或窗格不符合四视图契约")
-        if view["camera_transform"] is not None:
-            fields(view["camera_transform"], "position_cm rotation_pitch_yaw_roll_deg", "camera_transform")
-            for key, value in view["camera_transform"].items():
-                vector(value, "camera." + key)
-        if index:
-            if (view["projection"] != "orthographic" or view["horizontal_fov_deg"] is not None
-                    or view["horizontal_axis"] != ("character_forward" if vid == "side" else "character_right")
-                    or view["vertical_axis"] != ("character_forward" if vid == "top" else "world_up")):
-                raise CaptureError("诊断相机投影/轴向错误")
+        if index == 0:
+            if view["projection"] != "game" or view["horizontal_axis"] is not None or view["vertical_axis"] is not None:
+                raise CaptureError("player 公共视图定义错误")
+        else:
+            axes = {"front": ("character_right", "world_up"), "side": ("character_forward", "world_up"),
+                    "top": ("character_right", "character_forward")}
+            if (view["projection"] != "orthographic"
+                    or (view["horizontal_axis"], view["vertical_axis"]) != axes[vid]
+                    or view["horizontal_fov_deg"] is not None):
+                raise CaptureError("诊断公共视图投影/轴向错误")
+            if view.get("center_cm") is not None:
+                raise CaptureError("capture.views center_cm 不能冒充逐帧生效中心")
+            for key in ("center_source", "orthographic_width_source"):
+                text(view.get(key), f"view.{vid}.{key}")
             if view["orthographic_width_cm"] is not None:
-                number(view["orthographic_width_cm"], "orthographic_width_cm", 0.000001)
-        elif view["orthographic_width_cm"] is not None:
-            raise CaptureError("player 正交宽度应为 null")
-        elif view["horizontal_fov_deg"] is not None:
-            fov = number(view["horizontal_fov_deg"], "horizontal_fov_deg", 0.000001)
-            if fov >= 180:
-                raise CaptureError("FOV 超出范围")
+                validate_orthographic_width(view["orthographic_width_cm"], f"view.{vid}.orthographic_width_cm")
+        if view["camera_transform"] is not None:
+            validate_transform(view["camera_transform"], "view.camera_transform", scale=False)
+        if index == 0 and (view["orthographic_width_cm"] is not None or view["horizontal_fov_deg"] is not None):
+            raise CaptureError("player 静态视图不能承载逐帧相机数据")
     if (capture["frames"] or facts["status"] == "complete") and sorted(view_ids) != ["front", "player", "side", "top"]:
         raise CaptureError("缺少四个唯一视图")
     windows = {}
@@ -404,16 +549,20 @@ def validate_facts(facts, identity, run_id):
         raise CaptureError("相交/同刻窗口必须合并为唯一 union window")
     files, times = set(), set()
     frames_by_index = {}
+    frames_by_id = {}
+    frame_samples_by_identity = {}
     previous = -math.inf
     previous_index = 0
     for frame in capture["frames"]:
-        fields(frame, "file window_id frame_index time_from_request_seconds time_from_anchor_seconds event_id event_ids camera_metadata", "frame")
+        fields(frame, "file window_id frame_index frame_id time_from_request_seconds world_simulation_time_seconds time_from_anchor_seconds event_id event_ids camera_metadata spatial_samples", "frame")
         if (not isinstance(frame["file"], str) or not FRAME_PATTERN.fullmatch(frame["file"])
                 or type(frame["frame_index"]) is not int or frame["frame_index"] <= previous_index
                 or frame["file"] != f"frames/frame-{frame['frame_index']:04d}.png"
+                or frame["frame_id"] != f"frame-{frame['frame_index']:04d}"
                 or frame["file"] in files or frame["window_id"] not in windows):
             raise CaptureError("帧文件/序号/窗口索引错误")
         t = number(frame["time_from_request_seconds"], "frame.time")
+        world_time = number(frame["world_simulation_time_seconds"], "frame.world_simulation_time")
         delta = number(frame["time_from_anchor_seconds"], "frame.offset")
         window = windows[frame["window_id"]]
         if (round(t * 1_000_000) in times or t < previous
@@ -434,6 +583,23 @@ def validate_facts(facts, identity, run_id):
             raise CaptureError("帧 event_ids 必须只引用同一模拟时刻的唯一事件")
         if frame["event_id"] is not None and frame["event_id"] not in frame["event_ids"]:
             raise CaptureError("帧主 event_id 必须包含在 event_ids 中")
+        if not isinstance(frame["spatial_samples"], list):
+            raise CaptureError("frame.spatial_samples 必须为数组")
+        for sample_index, sample in enumerate(frame["spatial_samples"]):
+            sample_label = f"frame[{frame['frame_id']}].spatial_samples[{sample_index}]"
+            validate_frame_spatial_sample(sample, run_id, sample_label)
+            event = events.get(sample["event_id"])
+            spatial = spatial_by_identity.get((sample["event_id"], sample["object_id"]))
+            if not event or not spatial or sample["event_type"] != event["event_type"]:
+                raise CaptureError(f"{sample_label} 未对应同一事件、对象和采样帧")
+            if "same_world_tick" in sample["measurement"]:
+                if (abs(sample["world_simulation_time_seconds"] - world_time) > 1e-5
+                        or abs(sample["time_from_request_seconds"] - t) > 1e-6):
+                    raise CaptureError(f"{sample_label} 声称同 World Tick 但时间未与 PNG 对齐")
+            sample_key = (sample["event_id"], sample["object_id"], frame["frame_id"])
+            if sample_key in frame_samples_by_identity:
+                raise CaptureError(f"{sample_label} 重复")
+            frame_samples_by_identity[sample_key] = sample
         camera_metadata = frame["camera_metadata"]
         if camera_metadata is None:
             issues.append(f"帧 {frame['file']} 缺少相机快照")
@@ -441,31 +607,84 @@ def validate_facts(facts, identity, run_id):
             fields(camera_metadata, "camera_views", "frame.camera_metadata")
             if not isinstance(camera_metadata["camera_views"], list) or len(camera_metadata["camera_views"]) != 4:
                 raise CaptureError("帧相机快照必须包含四个视图")
-            camera_view_ids = set()
+            camera_view_ids = []
             for camera in camera_metadata["camera_views"]:
-                fields(camera, "view_id projection pane_rect_px camera_transform horizontal_axis vertical_axis horizontal_fov_deg orthographic_width_cm", "frame.camera_view")
-                camera_view_ids.add(camera["view_id"])
-                if camera["view_id"] not in {"player", "front", "side", "top"}:
-                    raise CaptureError("帧相机快照包含未知视图")
-                fields(camera["camera_transform"], "position_cm rotation_pitch_yaw_roll_deg", "frame.camera_transform")
-                vector(camera["camera_transform"]["position_cm"], "frame.camera.position", nullable=False)
-                vector(camera["camera_transform"]["rotation_pitch_yaw_roll_deg"], "frame.camera.rotation", nullable=False)
-            if camera_view_ids != {"player", "front", "side", "top"}:
+                validate_camera_view(camera, "frame.camera_view")
+                camera_view_ids.append(camera["view_id"])
+                view = views_by_id.get(camera["view_id"])
+                horizontal_axis = None if camera["view_id"] == "player" and camera["horizontal_axis"] == "" else camera["horizontal_axis"]
+                vertical_axis = None if camera["view_id"] == "player" and camera["vertical_axis"] == "" else camera["vertical_axis"]
+                if (not view or camera["pane_rect_px"] != view["pane_rect_px"]
+                        or horizontal_axis != view["horizontal_axis"]
+                        or vertical_axis != view["vertical_axis"]
+                        or camera["projection"] != ("perspective" if view["projection"] == "game" else view["projection"])):
+                    raise CaptureError("帧相机快照与公共视图定义不一致")
+            if camera_view_ids != ["player", "front", "side", "top"]:
                 raise CaptureError("帧相机快照视图集合不完整")
         times.add(round(t * 1e6))
         files.add(frame["file"])
         frames_by_index[frame["frame_index"]] = frame
+        frames_by_id[frame["frame_id"]] = frame
         previous = t
         previous_index = frame["frame_index"]
     for spatial in facts["spatial_observations"]:
+        references_by_frame = {sample_ref["frame_id"]: sample_ref for sample_ref in spatial["frame_samples"]}
+        event = events[spatial["event_id"]]
+        anchor = next((frame for frame in capture["frames"]
+                       if spatial["event_id"] in frame["event_ids"]
+                       and abs(frame["time_from_request_seconds"] - event["time_from_request_seconds"]) <= 1e-6), None)
+        if anchor is None:
+            issues.append(f"空间事件 {spatial['event_id']} 缺少同刻 PNG 锚点帧")
+        else:
+            window_frames = [frame for frame in capture["frames"] if frame["window_id"] == anchor["window_id"]]
+            anchor_index = window_frames.index(anchor)
+            required_frames = window_frames[max(0, anchor_index - 1):anchor_index + 2]
+            for required_frame in required_frames:
+                reference = references_by_frame.get(required_frame["frame_id"])
+                if reference is None:
+                    issues.append(f"空间事件 {spatial['event_id']} 缺少必需帧引用 {required_frame['frame_id']}")
+                elif (required_frame["frame_id"] == anchor["frame_id"]
+                      and reference.get("status") == "not_sampled"):
+                    issues.append(f"空间事件 {spatial['event_id']} 的锚点帧没有空间样本")
+        for sample_ref in spatial["frame_samples"]:
+            frame = frames_by_id.get(sample_ref["frame_id"])
+            if (not frame or frame["frame_index"] != sample_ref["frame_index"]
+                    or abs(frame["time_from_request_seconds"] - sample_ref["frame_time_from_request_seconds"]) > 1e-6):
+                raise CaptureError("spatial.frame_sample 未关联当前 Capture 的有效 frame_id")
+            sample_key = (spatial["event_id"], spatial["object_id"], sample_ref["frame_id"])
+            sample = frame_samples_by_identity.get(sample_key)
+            if sample_ref.get("status") == "not_sampled":
+                if sample is not None:
+                    raise CaptureError("not_sampled frame_sample 不应存在实测空间样本")
+            elif (sample is None
+                  or abs(sample["time_from_request_seconds"] - sample_ref["sample_time_from_request_seconds"]) > 1e-6
+                  or sample["measurement"] != sample_ref["measurement"]):
+                raise CaptureError("spatial.frame_sample 与 PNG 帧时刻空间样本不匹配")
+            elif "same_world_tick" in sample["measurement"] and (
+                    abs(sample["time_from_request_seconds"] - frame["time_from_request_seconds"]) > 1e-6
+                    or abs(sample["world_simulation_time_seconds"] - frame["world_simulation_time_seconds"]) > 1e-5):
+                raise CaptureError("同 World Tick 空间样本必须与 PNG 模拟时间一致")
+            else:
+                request_delta = sample_ref["time_delta_seconds"]
+                world_delta = sample["world_simulation_time_seconds"] - frame["world_simulation_time_seconds"]
+                if abs(request_delta) > 1e-6 or abs(world_delta) > 1e-5:
+                    issues.append(f"空间样本 {spatial['event_id']} 与 PNG 时间差：请求时间 {request_delta:+.6f}s，模拟时间 {world_delta:+.6f}s")
+    for event_id, object_id, frame_id in frame_samples_by_identity:
+        spatial = spatial_by_identity[(event_id, object_id)]
+        if not any(ref["frame_id"] == frame_id and ref.get("status") != "not_sampled"
+                   for ref in spatial["frame_samples"]):
+            raise CaptureError("帧空间样本缺少 spatial_observations.frame_samples 反向关联")
+    for spatial in facts["spatial_observations"]:
         for projection in spatial["diagnostic_projections"]:
             frame = frames_by_index.get(projection["frame_index"])
+            sample = frame_samples_by_identity.get((spatial["event_id"], spatial["object_id"], projection["frame_id"]))
             if (not frame or frame["camera_metadata"] is None or frame["file"] != f"frames/{projection['frame_id']}.png"
-                    or projection["event_id"] not in frame["event_ids"]
                     or round(frame["time_from_request_seconds"] * 1e6) != round(projection["frame_time_from_request_seconds"] * 1e6)
                     or projection["event_id"] != spatial["event_id"]
+                    or sample is None
+                    or projection["view_id"] not in {"front", "side", "top"}
                     or projection["view_id"] not in {view["view_id"] for view in frame["camera_metadata"]["camera_views"]}):
-                raise CaptureError("空间标记投影未关联同一事件、帧与相机视图")
+                raise CaptureError("空间投影未关联同一对象样本、PNG 帧与相机视图")
     for window in windows.values():
         frames = [f for f in capture["frames"] if f["window_id"] == window["window_id"]]
         offsets = [f["time_from_anchor_seconds"] for f in frames]
@@ -641,12 +860,20 @@ def capture_session(request, engine, png_size, stop_process):
             indexed = {f["file"] for f in facts["capture"]["frames"]}
             if indexed != set(inventory):
                 errors.append("PNG 与 capture.frames 不一一对应（缺失或未索引帧）")
-                # 缺失 PNG 不留下误导/失效链接；保留 UE 原始文件序号与真实时间。
+                valid_frame_ids = {Path(relative).stem for relative in inventory}
                 facts["capture"]["frames"] = [f for f in facts["capture"]["frames"] if f["file"] in inventory]
+                for spatial in facts["spatial_observations"]:
+                    spatial["frame_samples"] = [ref for ref in spatial["frame_samples"]
+                                                 if ref["frame_id"] in valid_frame_ids]
+                    spatial["diagnostic_projections"] = [projection for projection in spatial["diagnostic_projections"]
+                                                          if projection["frame_id"] in valid_frame_ids]
+                limitation = "PNG 缺失或未索引；已移除对应帧引用、空间样本关联和诊断投影"
+                if limitation not in facts["limitations"]:
+                    facts["limitations"].append(limitation)
                 for window in facts["capture"]["windows"]:
                     frames = [f for f in facts["capture"]["frames"] if f["window_id"] == window["window_id"]]
                     window["actual_frame_count"] = len(frames)
-                    window["actual_fps"] = ((len(frames) - 1) / (frames[-1]["time_from_request_seconds"] - frames[0]["time_from_request_seconds"])) if len(frames) > 1 else 0
+                    window["actual_fps"] = ((len(frames) - 1) / (frames[-1]["time_from_anchor_seconds"] - frames[0]["time_from_anchor_seconds"])) if len(frames) > 1 else 0
             accepted = any(e["event_type"] == "request_accepted" for e in facts["timeline"])
             usable_frames = bool(facts["capture"]["frames"])
             if not inventory or not usable_frames:

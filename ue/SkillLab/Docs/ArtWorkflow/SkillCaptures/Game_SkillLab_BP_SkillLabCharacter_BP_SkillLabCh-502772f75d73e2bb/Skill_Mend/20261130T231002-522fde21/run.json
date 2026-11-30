@@ -1,0 +1,949 @@
+{
+  "schema_version": 1,
+  "run_id": "20261130T231002-522fde21",
+  "status": "complete",
+  "started_at": "2026-11-30T15:10:02.410Z",
+  "ended_at": "2026-11-30T15:10:27.740Z",
+  "identity": {
+    "project": "SkillLab",
+    "map": "/Game/SkillLab/L_SkillLab_NavTest",
+    "character_id": "/Game/SkillLab/BP_SkillLabCharacter.BP_SkillLabCharacter_C",
+    "character_label": "BP_SkillLabCharacter_C_0",
+    "skill_id": "Skill_Mend"
+  },
+  "request": {
+    "target_category": "self",
+    "intent": "观察 Mend 自疗命中时的动作与表现对象位置",
+    "overrides": {
+      "intent": "观察 Mend 自疗命中时的动作与表现对象位置",
+      "target_category": "self"
+    }
+  },
+  "effective_parameters": [
+    {
+      "name": "cost",
+      "label": "技能消耗",
+      "value": 15,
+      "unit": "resource",
+      "meaning": "本次技能实际消耗",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "cooldown",
+      "label": "冷却时间",
+      "value": 2,
+      "unit": "s",
+      "meaning": "本次技能实际冷却",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "range_cm",
+      "label": "技能范围",
+      "value": 800,
+      "unit": "cm",
+      "meaning": "本次技能有效范围",
+      "source": "本次接受的有效技能定义"
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "event-request_accepted-2",
+      "event_type": "request_accepted",
+      "time_from_request_seconds": 0,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": null,
+      "result": "accepted",
+      "target_actor_path": null,
+      "submission_id": null,
+      "effect_instance_id": null,
+      "effect_operation_id": null
+    },
+    {
+      "event_id": "event-cast_started-1-1-1",
+      "event_type": "cast_started",
+      "time_from_request_seconds": 0,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": null,
+      "result": "cast_started",
+      "target_actor_path": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+      "submission_id": null,
+      "effect_instance_id": null,
+      "effect_operation_id": null
+    },
+    {
+      "event_id": "event-target_selected-1-1-3",
+      "event_type": "target_selected",
+      "time_from_request_seconds": 0.5000000260770321,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": null,
+      "result": "target_selected",
+      "target_actor_path": null,
+      "submission_id": null,
+      "effect_instance_id": null,
+      "effect_operation_id": null
+    },
+    {
+      "event_id": "event-target_hit-1-1-4",
+      "event_type": "target_hit",
+      "time_from_request_seconds": 0.5000000260770321,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": 59029,
+      "result": "effect_applied",
+      "target_actor_path": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+      "submission_id": "1D47082F41AAF3828EA194B314889ACA",
+      "effect_instance_id": null,
+      "effect_operation_id": "SkillEffect_1_1"
+    },
+    {
+      "event_id": "event-effect_applied-1-1-5",
+      "event_type": "effect_applied",
+      "time_from_request_seconds": 0.5000000260770321,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": 59029,
+      "result": "HealingApplied",
+      "target_actor_path": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+      "submission_id": "1D47082F41AAF3828EA194B314889ACA",
+      "effect_instance_id": null,
+      "effect_operation_id": "SkillEffect_1_1"
+    },
+    {
+      "event_id": "event-submission_committed-1-1-6",
+      "event_type": "submission_committed",
+      "time_from_request_seconds": 0.5000000260770321,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": null,
+      "result": "SubmissionCommitted",
+      "target_actor_path": null,
+      "submission_id": "1D47082F41AAF3828EA194B314889ACA",
+      "effect_instance_id": null,
+      "effect_operation_id": null
+    },
+    {
+      "event_id": "event-release_notify-7",
+      "event_type": "release_notify",
+      "time_from_request_seconds": 0.5000000260770321,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": null,
+      "result": "forwarded",
+      "target_actor_path": null,
+      "submission_id": null,
+      "effect_instance_id": null,
+      "effect_operation_id": null
+    },
+    {
+      "event_id": "event-cast_completed-1-1-8",
+      "event_type": "cast_completed",
+      "time_from_request_seconds": 1.0000000521540642,
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": null,
+      "result": "HealingApplied",
+      "target_actor_path": null,
+      "submission_id": "1D47082F41AAF3828EA194B314889ACA",
+      "effect_instance_id": null,
+      "effect_operation_id": null
+    }
+  ],
+  "effects": [
+    {
+      "event_id": "event-effect_applied-1-1-5",
+      "request_id": 1,
+      "cast_id": 1,
+      "target_id": 59029,
+      "target_actor_path": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.BP_SkillLabCharacter_C_0",
+      "submission_id": "1D47082F41AAF3828EA194B314889ACA",
+      "effect_instance_id": null,
+      "effect_operation_id": "SkillEffect_1_1",
+      "effect_type": "ESkillLabEffectKind::Healing",
+      "requested_amount": 40,
+      "actual_amount": 0,
+      "value_before": 100,
+      "value_after": 100,
+      "time_from_request_seconds": 0.5000000260770321
+    }
+  ],
+  "capture": {
+    "views": [
+      {
+        "view_id": "player",
+        "view_type": "player_game_view",
+        "pane_rect_px": [
+          0,
+          0,
+          640,
+          360
+        ],
+        "horizontal_axis": null,
+        "vertical_axis": null,
+        "projection": "perspective",
+        "camera_baseline": {
+          "camera_transform": {
+            "position_cm": [
+              -440.4592817122593,
+              -92,
+              913.4520122430496
+            ],
+            "rotation_pitch_yaw_roll_deg": [
+              -65,
+              0,
+              0
+            ]
+          },
+          "horizontal_fov_deg": 90,
+          "orthographic_width_cm": null
+        }
+      },
+      {
+        "view_id": "front",
+        "view_type": "diagnostic_orthographic",
+        "pane_rect_px": [
+          640,
+          0,
+          640,
+          360
+        ],
+        "horizontal_axis": "character_right",
+        "vertical_axis": "world_up",
+        "projection": "orthographic",
+        "center_source": "frame_caster_actor_origin_or_request_override",
+        "orthographic_width_source": "frame_default_or_request_override",
+        "camera_baseline": {
+          "camera_transform": {
+            "position_cm": [
+              -760.1028461456299,
+              -92,
+              97.7750039100647
+            ],
+            "rotation_pitch_yaw_roll_deg": [
+              0,
+              0,
+              0
+            ]
+          },
+          "center_cm": [
+            -60.10284614562988,
+            -92,
+            97.7750039100647
+          ],
+          "center_explicit": false,
+          "orthographic_width_explicit": false,
+          "horizontal_fov_deg": null,
+          "orthographic_width_cm": 800
+        }
+      },
+      {
+        "view_id": "side",
+        "view_type": "diagnostic_orthographic",
+        "pane_rect_px": [
+          0,
+          360,
+          640,
+          360
+        ],
+        "horizontal_axis": "character_forward",
+        "vertical_axis": "world_up",
+        "projection": "orthographic",
+        "center_source": "frame_caster_actor_origin_or_request_override",
+        "orthographic_width_source": "frame_default_or_request_override",
+        "camera_baseline": {
+          "camera_transform": {
+            "position_cm": [
+              -60.10284614562988,
+              608,
+              97.7750039100647
+            ],
+            "rotation_pitch_yaw_roll_deg": [
+              0,
+              -90,
+              0
+            ]
+          },
+          "center_cm": [
+            -60.10284614562988,
+            -92,
+            97.7750039100647
+          ],
+          "center_explicit": false,
+          "orthographic_width_explicit": false,
+          "horizontal_fov_deg": null,
+          "orthographic_width_cm": 800
+        }
+      },
+      {
+        "view_id": "top",
+        "view_type": "diagnostic_orthographic",
+        "pane_rect_px": [
+          640,
+          360,
+          640,
+          360
+        ],
+        "horizontal_axis": "character_right",
+        "vertical_axis": "character_forward",
+        "projection": "orthographic",
+        "center_source": "frame_caster_actor_origin_or_request_override",
+        "orthographic_width_source": "frame_default_or_request_override",
+        "camera_baseline": {
+          "camera_transform": {
+            "position_cm": [
+              -60.10284614562988,
+              -92,
+              997.7750039100647
+            ],
+            "rotation_pitch_yaw_roll_deg": [
+              -90,
+              0,
+              0
+            ]
+          },
+          "center_cm": [
+            -60.10284614562988,
+            -92,
+            97.7750039100647
+          ],
+          "center_explicit": false,
+          "orthographic_width_explicit": false,
+          "horizontal_fov_deg": null,
+          "orthographic_width_cm": 800
+        }
+      }
+    ],
+    "composite_resolution": [
+      1280,
+      720
+    ],
+    "windows": [
+      {
+        "window_id": "impact",
+        "anchor_event": "target_hit",
+        "anchor_event_id": "event-target_hit-1-1-4",
+        "anchor_time_from_request_seconds": 0.5000000260770321,
+        "start_offset_seconds": -0.09999999999999998,
+        "end_offset_seconds": 0.09999999999999998,
+        "target_fps": 30,
+        "expected_frame_count": 7,
+        "actual_frame_count": 7,
+        "actual_fps": 29.999998435378156
+      }
+    ],
+    "frames": [
+      {
+        "file": "frames/frame-0001.png",
+        "window_id": "impact",
+        "frame_index": 1,
+        "frame_id": "frame-0001",
+        "time_from_request_seconds": 0.40000002086162567,
+        "world_simulation_time_seconds": 1.666666753590107,
+        "time_from_anchor_seconds": -0.10000000521540642,
+        "camera_metadata": {
+          "view_definitions": [
+            "player",
+            "front",
+            "side",
+            "top"
+          ],
+          "overrides": []
+        },
+        "event_id": null,
+        "event_ids": []
+      },
+      {
+        "file": "frames/frame-0002.png",
+        "window_id": "impact",
+        "frame_index": 2,
+        "frame_id": "frame-0002",
+        "time_from_request_seconds": 0.4333333559334278,
+        "world_simulation_time_seconds": 1.700000088661909,
+        "time_from_anchor_seconds": -0.06666667014360428,
+        "camera_metadata": {
+          "view_definitions": [
+            "player",
+            "front",
+            "side",
+            "top"
+          ],
+          "overrides": [
+            {
+              "view_id": "player",
+              "camera_transform": {
+                "position_cm": [
+                  -430.06216600486187,
+                  -92,
+                  913.4520122430496
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -65,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "view_id": "front",
+              "camera_transform": {
+                "position_cm": [
+                  -749.7057304382324,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -49.70573043823242,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "side",
+              "camera_transform": {
+                "position_cm": [
+                  -49.70573043823242,
+                  608,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  -90,
+                  0
+                ]
+              },
+              "center_cm": [
+                -49.70573043823242,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "top",
+              "camera_transform": {
+                "position_cm": [
+                  -49.70573043823242,
+                  -92,
+                  997.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -90,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -49.70573043823242,
+                -92,
+                97.7750039100647
+              ]
+            }
+          ]
+        },
+        "event_id": null,
+        "event_ids": []
+      },
+      {
+        "file": "frames/frame-0003.png",
+        "window_id": "impact",
+        "frame_index": 3,
+        "frame_id": "frame-0003",
+        "time_from_request_seconds": 0.46666669100522995,
+        "world_simulation_time_seconds": 1.7333334237337112,
+        "time_from_anchor_seconds": -0.03333333507180214,
+        "camera_metadata": {
+          "view_definitions": [
+            "player",
+            "front",
+            "side",
+            "top"
+          ],
+          "overrides": [
+            {
+              "view_id": "player",
+              "camera_transform": {
+                "position_cm": [
+                  -419.0937211806431,
+                  -92,
+                  913.4520122430496
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -65,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "view_id": "front",
+              "camera_transform": {
+                "position_cm": [
+                  -738.7372856140137,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -38.73728561401367,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "side",
+              "camera_transform": {
+                "position_cm": [
+                  -38.73728561401367,
+                  608,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  -90,
+                  0
+                ]
+              },
+              "center_cm": [
+                -38.73728561401367,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "top",
+              "camera_transform": {
+                "position_cm": [
+                  -38.73728561401367,
+                  -92,
+                  997.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -90,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -38.73728561401367,
+                -92,
+                97.7750039100647
+              ]
+            }
+          ]
+        },
+        "event_id": null,
+        "event_ids": []
+      },
+      {
+        "file": "frames/frame-0004.png",
+        "window_id": "impact",
+        "frame_index": 4,
+        "frame_id": "frame-0004",
+        "time_from_request_seconds": 0.5000000260770321,
+        "world_simulation_time_seconds": 1.7666667588055134,
+        "time_from_anchor_seconds": 0,
+        "camera_metadata": {
+          "view_definitions": [
+            "player",
+            "front",
+            "side",
+            "top"
+          ],
+          "overrides": [
+            {
+              "view_id": "player",
+              "camera_transform": {
+                "position_cm": [
+                  -407.75285127707866,
+                  -92,
+                  913.4520122430496
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -65,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "view_id": "front",
+              "camera_transform": {
+                "position_cm": [
+                  -727.3964157104492,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -27.396415710449215,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "side",
+              "camera_transform": {
+                "position_cm": [
+                  -27.396415710449215,
+                  608,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  -90,
+                  0
+                ]
+              },
+              "center_cm": [
+                -27.396415710449215,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "top",
+              "camera_transform": {
+                "position_cm": [
+                  -27.396415710449215,
+                  -92,
+                  997.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -90,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -27.396415710449215,
+                -92,
+                97.7750039100647
+              ]
+            }
+          ]
+        },
+        "event_id": "event-target_hit-1-1-4",
+        "event_ids": [
+          "event-target_hit-1-1-4",
+          "event-effect_applied-1-1-5",
+          "event-submission_committed-1-1-6"
+        ]
+      },
+      {
+        "file": "frames/frame-0005.png",
+        "window_id": "impact",
+        "frame_index": 5,
+        "frame_id": "frame-0005",
+        "time_from_request_seconds": 0.5333333611488342,
+        "world_simulation_time_seconds": 1.8000000938773155,
+        "time_from_anchor_seconds": 0.03333333507180214,
+        "camera_metadata": {
+          "view_definitions": [
+            "player",
+            "front",
+            "side",
+            "top"
+          ],
+          "overrides": [
+            {
+              "view_id": "player",
+              "camera_transform": {
+                "position_cm": [
+                  -396.2384622389927,
+                  -92,
+                  913.4520122430496
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -65,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "view_id": "front",
+              "camera_transform": {
+                "position_cm": [
+                  -715.8820266723633,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -15.882026672363274,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "side",
+              "camera_transform": {
+                "position_cm": [
+                  -15.882026672363274,
+                  608,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  -90,
+                  0
+                ]
+              },
+              "center_cm": [
+                -15.882026672363274,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "top",
+              "camera_transform": {
+                "position_cm": [
+                  -15.882026672363274,
+                  -92,
+                  997.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -90,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -15.882026672363274,
+                -92,
+                97.7750039100647
+              ]
+            }
+          ]
+        },
+        "event_id": null,
+        "event_ids": []
+      },
+      {
+        "file": "frames/frame-0006.png",
+        "window_id": "impact",
+        "frame_index": 6,
+        "frame_id": "frame-0006",
+        "time_from_request_seconds": 0.5666666962206364,
+        "world_simulation_time_seconds": 1.8333334289491177,
+        "time_from_anchor_seconds": 0.06666667014360428,
+        "camera_metadata": {
+          "view_definitions": [
+            "player",
+            "front",
+            "side",
+            "top"
+          ],
+          "overrides": [
+            {
+              "view_id": "player",
+              "camera_transform": {
+                "position_cm": [
+                  -384.7494180495396,
+                  -92,
+                  913.4520122430496
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -65,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "view_id": "front",
+              "camera_transform": {
+                "position_cm": [
+                  -704.3929824829102,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -4.392982482910146,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "side",
+              "camera_transform": {
+                "position_cm": [
+                  -4.392982482910146,
+                  608,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  -90,
+                  0
+                ]
+              },
+              "center_cm": [
+                -4.392982482910146,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "top",
+              "camera_transform": {
+                "position_cm": [
+                  -4.392982482910146,
+                  -92,
+                  997.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -90,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                -4.392982482910146,
+                -92,
+                97.7750039100647
+              ]
+            }
+          ]
+        },
+        "event_id": null,
+        "event_ids": []
+      },
+      {
+        "file": "frames/frame-0007.png",
+        "window_id": "impact",
+        "frame_index": 7,
+        "frame_id": "frame-0007",
+        "time_from_request_seconds": 0.6000000312924385,
+        "world_simulation_time_seconds": 1.8666667640209198,
+        "time_from_anchor_seconds": 0.10000000521540642,
+        "camera_metadata": {
+          "view_definitions": [
+            "player",
+            "front",
+            "side",
+            "top"
+          ],
+          "overrides": [
+            {
+              "view_id": "player",
+              "camera_transform": {
+                "position_cm": [
+                  -373.48468568869976,
+                  -92,
+                  913.4520122430496
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -65,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "view_id": "front",
+              "camera_transform": {
+                "position_cm": [
+                  -693.1282501220703,
+                  -92,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                6.871749877929702,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "side",
+              "camera_transform": {
+                "position_cm": [
+                  6.871749877929702,
+                  608,
+                  97.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  -90,
+                  0
+                ]
+              },
+              "center_cm": [
+                6.871749877929702,
+                -92,
+                97.7750039100647
+              ]
+            },
+            {
+              "view_id": "top",
+              "camera_transform": {
+                "position_cm": [
+                  6.871749877929702,
+                  -92,
+                  997.7750039100647
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  -90,
+                  0,
+                  0
+                ]
+              },
+              "center_cm": [
+                6.871749877929702,
+                -92,
+                97.7750039100647
+              ]
+            }
+          ]
+        },
+        "event_id": null,
+        "event_ids": []
+      }
+    ],
+    "observation_started_at_seconds": 0.03333333507180214,
+    "observation_ended_at_seconds": 10.466667212545872
+  },
+  "missing_events": [],
+  "limitations": [],
+  "storage": {
+    "file_count": 10,
+    "total_bytes": 5670964,
+    "frame_count": 7,
+    "frame_bytes": 5539507
+  }
+}

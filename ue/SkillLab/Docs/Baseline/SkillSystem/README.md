@@ -22,7 +22,7 @@
 4. `03-TargetingAndExecution.md`：四样本的目标与执行语义；
 5. `04-EffectsAndStates.md`：已表达效果类别及效果事实边界；
 6. `05-OwnershipAndCleanup.md`：施法、持续效果和重置的业务边界；
-7. `06-FeedbackAndObservability.md`：表现和观察可消费的真实事实；
+7. [反馈与可观察事实](06-FeedbackAndObservability.md)涵盖可消费的真实运行事实、Capture 输出、空间证据及诊断取景。
 8. `07-ContentBoundary.md`：当前样本、实现证据、限制和待确认项。
 
 ## 实现与验证状态

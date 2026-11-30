@@ -10,19 +10,33 @@
 - 角色表现与其他反馈只消费技能运行层产生的真实事实。动画、特效、声音、Lua 返回值或预览不能产生命中、扣费、伤害、治疗、持续效果或终态。
 - 动画 Cast Notify 通过带 Tag 的 Gameplay Event 告知当前 Ability 到达释放时点；该信号本身不代表命中或效果，实际业务结果仍由权威运行机制产生。
 - 缺少或延迟表现资源不改变技能业务结果；表现故障也不能补发已不存在的业务事实。
-- 技能运行采集沿正式请求与执行链观察当次运行。采集状态只说明观察材料的完整程度，命中、实际效果和施法终态各以对应的运行事实为准。
-- 空间证据按当次实际事件、对象身份、参照和取样时刻解读。对象原点、视觉中心、碰撞基准各有来源，视觉尺寸、碰撞尺寸和技能作用范围须分别取证。证据缺失时明确标注，只能使用相邻时刻的数据时注明时间差和近似性质。
+
+### Capture 观察与证据
+
+- Capture 沿正式请求与执行链观察当次运行。采集状态只说明观察材料的完整程度，命中、实际效果和施法终态各以对应的运行事实为准。
+- 摘要是默认阅读入口，包含当次关键结果、适用的空间与视觉证据、代表帧及影响判断的限制。空间记录供核对对象及参照，运行记录供核对请求、事件、目标、效果、帧索引及取景条件。它们与采集原图按当次运行、事件、对象身份和帧关联。多个目标分别保留各自的身份和证据。
+- 事件时刻记录事件发生时的对象和实际参照。帧时刻记录对应画面采样时可取得的对象及参照状态，覆盖事件锚点帧及同一窗口的紧邻帧。只有对应帧与模拟时刻一致的实测数据才属于同帧证据。非同刻的近似证据需说明实际取样时间和时间差，未采样、不可用与不适用分别标示。帧样本描述引擎对象状态，画面可见性须另行核对。
+- 对象原点、视觉中心和碰撞基准分别取证。视觉尺寸、碰撞尺寸及技能作用范围各以自己的来源为准。
+- 调用者可为各诊断视图独立指定世界坐标取景中心和正交视野宽度，缺省项沿用该视图默认值。运行记录可还原各帧的实际取景条件，并提供核算视图平面像素尺度的依据。取景输入只作用于诊断相机，玩家视图仍取自实际玩家相机。采集原图保留实际画面，空间点位及其投影通过数据记录核对。
+
+业务依据见[前序 Capture 输出与空间证据需求](../../Planning/SkillSystem/Batches/HeadlessSkillActivation/06-CaptureSpatialMeasurementEvidence.md)与[当前帧时刻和诊断取景需求](../../Planning/SkillSystem/Batches/Batch03-CaptureSpatialIteration/01-CaptureToolIncrement.md)。关于诊断图上的空间标记，以后者的约定为准。
 
 ## 实现与验证
 
 当前 Notify 已经校验后转为带身份的 Gameplay Event，由当前 Ability 接收并交 Runtime 推进正式释放；基础设施 Review 已通过。有限自动化核验了事件身份/生命周期的若干路径，NullRHI Probe 记录有限目标和效果事实。用户报告当前技能在游戏中能正常释放，作为基本游戏流程观察；它不等同于正式可见 PIE 证据，也不证明全场景行为等价或所有边界验收。覆盖与缺口见 `07-ContentBoundary.md`。
 
-现有 Capture 已能从真实运行采集并关联技能事件、空间观察及对应画面。Fireball 样本支持复核投射物生成事件、当时实际使用的参照及相对位置，并可分别核对命中和效果记录。采集语义与验证覆盖见 [Capture 空间测量需求](../../Planning/SkillSystem/Batches/HeadlessSkillActivation/06-CaptureSpatialMeasurementEvidence.md)、[实现与 Review 证据](../../ProgramWorkflow/SkillSystem/Batches/HeadlessSkillActivation/ImplementationSummary.md)及[项目验证说明](../../ProjectContext/Modules/TestAndVerification.md#verification)。
+- 真实 Capture 已核对 Fireball 移动投射物的事件时刻、帧时刻及实际参照，AreaBurst 固定放置对象和多目标各自的命中、效果与帧证据，以及 BurningBuff 在静止目标场景中表现代理的事件归属与实际参照。
+- AreaBurst 空区域样本记录了请求受理、`AreaEmpty` 终态及无命中和效果，并保留已观察到的固定标记。该次采集状态为 `partial`，终态缺少权威对象位置。
+- 诊断取景已有真实运行核验，覆盖默认设置、中心和宽度单独及组合输入、像素尺度复算与窗格外投影。当前产物以 `result.md` 为摘要入口，`spatial.json` 提供空间证据，`run.json` 提供运行与帧事实，`frames/` 提供采集原图。
+
+当前运行入口、帧时刻与 PNG 的关联、诊断视图和输出实现见[空间数据导出工具](../../ProjectContext/Modules/SpatialDataExportTool.md)。构建、定向自动化、DX11 复现入口及验证边界见[项目测试与验证](../../ProjectContext/Modules/TestAndVerification.md#空间数据导出工具)，独立 Review 和样本证据见 [Capture 交付与验证](../../ProgramWorkflow/SkillSystem/Batches/Batch03-CaptureSpatialIteration/Delivery.md)。
 
 ## 当前限制
 
-正式施法已受理但运行时未生成空间对象的情形，仍缺独立的终态采集证据。采集材料只覆盖当次实际场景及取得的证据，空间适配、视觉质量与完整玩家体验仍需各自的验收证据。
+- 正式施法已受理、运行时未生成空间对象的情形仍缺独立的终态采集证据。已验证的空区域样本包含固定标记。
+- BurningBuff 参照移动或转向时的同帧跟随采集尚未覆盖。已有运行时自动化核验参照移动后的代理跟随行为。
+- 帧级骨骼与 Socket 参照当前记录为不可用。采集材料只覆盖当次场景和已取得的证据。空间适配、视觉质量与完整玩家体验仍需各自的验收证据。
 
 ## 关系
 
-角色动作及可见验收证据见 `../../Baseline/CharacterPresentation/README.md` 及其正文；施法和效果事实分别见 `02-RequestLifecycle.md`、`04-EffectsAndStates.md`。
+角色动作、空间配置及可见验收由[角色表现基线](../CharacterPresentation/README.md)负责。施法和效果事实分别见[请求与生命周期](02-RequestLifecycle.md)、[效果与状态](04-EffectsAndStates.md)。

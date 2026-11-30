@@ -36,6 +36,21 @@ namespace SkillLabSpatialExport
 		return Value;
 	}
 
+	inline TArray<TSharedPtr<FJsonValue>> CaptureVectorJson(const FVector& Value)
+	{
+		return {MakeShared<FJsonValueNumber>(Value.X), MakeShared<FJsonValueNumber>(Value.Y), MakeShared<FJsonValueNumber>(Value.Z)};
+	}
+
+	inline TSharedRef<FJsonObject> CaptureTransformJson(const FTransform& Value)
+	{
+		TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
+		const FRotator Rotation = Value.Rotator();
+		Json->SetArrayField(TEXT("position_cm"), CaptureVectorJson(Value.GetLocation()));
+		Json->SetArrayField(TEXT("rotation_pitch_yaw_roll_deg"), CaptureVectorJson(FVector(Rotation.Pitch, Rotation.Yaw, Rotation.Roll)));
+		Json->SetArrayField(TEXT("scale"), CaptureVectorJson(Value.GetScale3D()));
+		return Json;
+	}
+
 	inline FString UtcNow()
 	{
 		return FDateTime::UtcNow().ToIso8601();

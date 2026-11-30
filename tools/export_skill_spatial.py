@@ -44,9 +44,13 @@ class JsonArgumentParser(argparse.ArgumentParser):
         raise SystemExit(1)
 
 
-def parse_json(data: bytes, path: Path) -> dict:
+def parse_json(data: bytes, path: Path, *, reject_nonstandard_numbers: bool = False) -> dict:
     try:
-        value = json.loads(data.decode("utf-8-sig"))
+        def reject_constant(value):
+            raise ValueError(f"JSON 不允许非标准数值 {value}")
+
+        options = {"parse_constant": reject_constant} if reject_nonstandard_numbers else {}
+        value = json.loads(data.decode("utf-8-sig"), **options)
     except (UnicodeError, ValueError) as exc:
         raise ExportError(f"无法读取 JSON {path}: {exc}") from exc
     if not isinstance(value, dict):
@@ -112,6 +116,17 @@ def check_vector(value, field: str, length=3) -> list[float]:
     if not isinstance(value, list) or len(value) != length:
         raise ExportError(f"{field} 必须是包含 {length} 个数字的数组")
     return [finite_number(item, f"{field}[{index}]") for index, item in enumerate(value)]
+
+
+def check_ue_orthographic_width(value, field: str) -> float:
+    width = finite_number(value, field, minimum=0, strict=True)
+    try:
+        engine_width = struct.unpack("f", struct.pack("f", width))[0]
+    except OverflowError as exc:
+        raise ExportError(f"{field} 超出 UE 正交宽度可表示范围") from exc
+    if not math.isfinite(engine_width) or engine_width <= 0:
+        raise ExportError(f"{field} 转换为 UE 正交宽度后必须仍为有限正数")
+    return width
 
 
 def check_fields(value, field: str, allowed, *, require_all=False) -> None:
@@ -310,12 +325,26 @@ def normalize_request(raw: dict, mode: str, project: Path) -> dict:
     if not isinstance(views, list) or not views:
         raise ExportError("views 必须是非空数组")
     ids = set()
+    diagnostic_ids = {"front", "side", "top"}
+    has_diagnostic_view = any(isinstance(view, dict) and view.get("id") in diagnostic_ids for view in views)
     for index, view in enumerate(views):
         if not isinstance(view, dict) or not isinstance(view.get("id"), str) or not view["id"]:
             raise ExportError(f"views[{index}] 需要非空 id")
         if view["id"] in ids or Path(view["id"]).name != view["id"] or view["id"] in {".", ".."}:
             raise ExportError(f"views[{index}].id 必须唯一且不能包含路径分隔符")
         ids.add(view["id"])
+        if view["id"] in diagnostic_ids or view.get("type") == "diagnostic":
+            allowed = {"id", "type", "center_cm", "orthographic_width_cm"}
+            unknown = view.keys() - allowed
+            if unknown:
+                raise ExportError(f"views[{index}] 包含未知取景字段: {', '.join(sorted(unknown))}")
+            if view["id"] not in diagnostic_ids or view.get("type") != "diagnostic":
+                raise ExportError(f"views[{index}] 诊断视图必须使用 front/side/top id 和 diagnostic 类型")
+            if "center_cm" in view:
+                check_vector(view["center_cm"], f"views[{index}].center_cm")
+            if "orthographic_width_cm" in view:
+                check_ue_orthographic_width(view["orthographic_width_cm"], f"views[{index}].orthographic_width_cm")
+            continue
         if view.get("type") == "game":
             continue
         if view.get("type") != "custom":
@@ -325,6 +354,9 @@ def normalize_request(raw: dict, mode: str, project: Path) -> dict:
         fov = finite_number(view.get("fov_deg"), f"views[{index}].fov_deg", minimum=0, strict=True)
         if fov >= 180:
             raise ExportError(f"views[{index}].fov_deg 必须小于 180")
+    if has_diagnostic_view and not any(view.get("id") == "game" and view.get("type") == "game"
+                                       for view in views if isinstance(view, dict)):
+        raise ExportError("Capture 诊断视图必须与 game 视图一起提供")
     request["views"] = views
     resolution = request.get("resolution", [1280, 720])
     if (not isinstance(resolution, list) or len(resolution) != 2
@@ -607,6 +639,13 @@ def result_line(run_id: str | None, status: str, output: Path | None, errors: li
             "errors": errors}
 
 
+def print_capture_result(result: dict) -> None:
+    stream = sys.stdout
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+    print(json.dumps(result, ensure_ascii=False), file=stream)
+
+
 def configure(args) -> int:
     project = Path(args.project).resolve() if args.project else DEFAULT_PROJECT
     if not project.is_file() or project.suffix.lower() != ".uproject":
@@ -645,22 +684,45 @@ def run(args) -> int:
     errors: list[str] = []
     process_code = None
     test_metadata = {}
+    launch_cwd = Path.cwd()
     try:
-        request_path = absolute_path(args.request, "request", must_exist=True)
-        original_request_bytes = request_path.read_bytes()
-        project = Path(args.project).resolve() if args.project else DEFAULT_PROJECT
+        if args.mode == "capture" and not Path(args.request).expanduser().is_absolute():
+            request_path = (launch_cwd / Path(args.request).expanduser()).resolve()
+        elif args.mode == "capture":
+            request_path = Path(args.request).expanduser().resolve()
+        else:
+            request_path = absolute_path(args.request, "request", must_exist=True)
+        try:
+            original_request_bytes = request_path.read_bytes()
+        except OSError as exc:
+            raise ExportError(f"无法读取请求文件 {request_path}: {exc}") from exc
+        if not request_path.is_file():
+            raise ExportError(f"请求路径不是文件: {request_path}")
+        project = ((launch_cwd / args.project).resolve() if args.project and not Path(args.project).is_absolute()
+                   else Path(args.project).resolve() if args.project else DEFAULT_PROJECT)
         if args.engine:
             engine = absolute_path(args.engine, "engine_executable", must_exist=True)
         else:
             engine = DEFAULT_ENGINE
-        request = normalize_request(parse_json(original_request_bytes, request_path), args.mode, project)
+        raw_request = parse_json(original_request_bytes, request_path,
+                                 reject_nonstandard_numbers=args.mode == "capture")
+        if args.mode == "capture" and isinstance(raw_request.get("project_path"), str):
+            requested_project = Path(raw_request["project_path"]).expanduser()
+            if not requested_project.is_absolute():
+                raw_request["project_path"] = str((launch_cwd / requested_project).resolve())
+        try:
+            request = normalize_request(raw_request, args.mode, project)
+        except ExportError as exc:
+            if args.mode == "capture":
+                raise ExportError(f"请求文件 {request_path}: {exc}") from exc
+            raise
         if "engine_executable" in request:
             engine = absolute_path(request["engine_executable"], "engine_executable", must_exist=True)
         if not engine.is_file():
             raise ExportError(f"未找到 UE 运行程序: {engine}; 请通过 --engine 指定")
         if args.mode == "capture":
             code, result = skill_capture_output.capture_session(request, engine, png_size, process_tree_stop)
-            print(json.dumps(result, ensure_ascii=False))
+            print_capture_result(result)
             return code
         root = request.get("output_root")
         if root:
@@ -732,7 +794,11 @@ def run(args) -> int:
                 process_code = process.wait(timeout=10)
         manifest = finalize_manifest(output, request, args.mode, run_id, process_code, errors)
         code = {"complete": 0, "partial": 2, "failed": 1}[manifest["status"]]
-        print(json.dumps(result_line(run_id, manifest["status"], output, manifest["errors"]), ensure_ascii=False))
+        result = result_line(run_id, manifest["status"], output, manifest["errors"])
+        if args.mode == "capture":
+            print_capture_result(result)
+        else:
+            print(json.dumps(result, ensure_ascii=False))
         return code
     except (OSError, OverflowError, subprocess.SubprocessError, ValueError) as exc:
         errors.append(str(exc))
@@ -747,7 +813,10 @@ def run(args) -> int:
         result = result_line(run_id, "failed", output, errors)
         if args.mode == "capture":
             result.pop("manifest_path", None)
-        print(json.dumps(result, ensure_ascii=False))
+        if args.mode == "capture":
+            print_capture_result(result)
+        else:
+            print(json.dumps(result, ensure_ascii=False))
         return 1
 
 

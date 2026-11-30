@@ -6,7 +6,7 @@
 
 ## Code And Assets
 
-`Source/SkillLab/SkillLabTestArenaSubsystem.cpp` 尝试生成最多三个 TeamId=2 的训练假人，并可禁用指定 NavTest 障碍；无可用位置时跳过。`Source/SkillLab/Private/SkillLabTestCommandsComponent.cpp` 复用快捷槽位请求、Reset 与 reload，`Source/SkillLab/SkillLabPlayerController.h/.cpp` 暴露并转发 Exec。自动化位于 Skills、GAS、Presentation 的 `Private/Tests/`；共享夹具包括 Skills 的 `SkillLabCombatTestFixture.h`、`SkillLabSubmissionTestWorld.h`、`SkillLabProductionFixture.h`。HUD 生命周期测试位于 `Source/SkillLab/Private/SkillLabHUDWidget.cpp`。
+`Source/SkillLab/SkillLabTestArenaSubsystem.cpp` 尝试生成最多三个 TeamId=2 的训练假人，并可禁用指定 NavTest 障碍；无可用位置时跳过。`Source/SkillLab/Private/SkillLabTestCommandsComponent.cpp` 复用快捷槽位请求、Reset 与 reload，`Source/SkillLab/SkillLabPlayerController.h/.cpp` 暴露并转发 Exec。自动化位于 Skills、GAS、Presentation 的 `Private/Tests/`，空间导出测试位于 `Source/SkillLab/Private/SpatialExport/Tests/`。共享夹具包括 Skills 的 `SkillLabCombatTestFixture.h`、`SkillLabSubmissionTestWorld.h`、`SkillLabProductionFixture.h`。HUD 生命周期测试位于 `Source/SkillLab/Private/SkillLabHUDWidget.cpp`。
 
 ## Runtime Entry
 
@@ -16,25 +16,25 @@
 
 ### 空间数据导出工具
 
-独立 CLI、UE Runtime 接入与输出协议见[空间数据导出工具模块](SpatialDataExportTool.md)。从工作区根目录调用：
+独立 CLI、UE Runtime 接入与输出协议见[空间数据导出工具模块](SpatialDataExportTool.md)。以下命令从工作区根目录使用相对路径复现 Fireball Capture 和 Python 定向测试。
 
 ```powershell
-python tools/export_skill_spatial.py inspect --request 'E:/agent/game/tools/examples/spatial-inspect-request.json' --engine 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
-python tools/export_skill_spatial.py capture --request 'E:/agent/game/tools/examples/spatial-capture-fireball-test-request.json' --engine 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
-python tools/export_skill_spatial.py capture --request 'E:/agent/game/tools/examples/spatial-capture-areaburst-test-request.json' --engine 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
-python -m unittest tools.tests.test_skill_capture_output tools.tests.test_export_skill_spatial -v
+python -B tools/export_skill_spatial.py capture --request tools/examples/spatial-capture-fireball-test-request.json --project ue/SkillLab/SkillLab.uproject --engine D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe
+python -B -m unittest tools.tests.test_skill_capture_output tools.tests.test_export_skill_spatial -v
 ```
 
 带 `test_intent` 的技能 Capture 可由测试策略准备目标或地面场景，但最终技能请求仍经正式 `SubmitSkillRequest()`；没有 Capture 专用 Runtime 准入 API，也不改变技能生命周期。Capture IPC 的新 run 由 `result.md`、`spatial.json`、`run.json` 和真实 PNG `frames/` 组成。`result.md` 是默认摘要，两个 JSON 分别承载空间事实与运行/事件/窗口/相机/帧事实。旧 `Saved/SpatialExports/manifest.json` 只适用于 legacy inspect/普通 capture。测试策略和预算字段见 [PythonCaptureProtocolHandoff](../../ProgramWorkflow/SkillSystem/Batches/HeadlessSkillActivation/PythonCaptureProtocolHandoff.md)。
 
-UE 当前定向入口包括 `SkillLab.SpatialExport.CaptureFactsProjection`（空间事实与投影）、`SkillLab.SpatialExport.ScenarioPreparation`（测试场景规则和窗口行为）、`SkillLab.SpatialExport.AnimationNotifyGeneration`（过期 Runtime generation Notify 过滤）。重建当前工程并运行本任务定向测试：
+UE 当前定向入口包括 `SkillLab.SpatialExport.CaptureFactsProjection`（空间事实与投影）、`SkillLab.SpatialExport.ScenarioPreparation`（测试场景规则和窗口行为）、`SkillLab.SpatialExport.AnimationNotifyGeneration`（过期 Runtime generation Notify 过滤）和 `SkillLab.Presentation.SpatialLifecycle`（空间代理跟随与清理）。重建当前工程并运行本任务定向测试：
 
 ```powershell
 & 'D:/Epic/UE_5.8/Engine/Build/BatchFiles/Build.bat' SkillLabEditor Win64 Development 'E:/agent/game/ue/SkillLab/SkillLab.uproject' -WaitMutex -NoHotReloadFromIDE
-& 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' 'E:/agent/game/ue/SkillLab/SkillLab.uproject' -unattended -nop4 -NullRHI -nosplash -nosound '-ExecCmds=Automation RunTests SkillLab.SpatialExport.CaptureFactsProjection+SkillLab.SpatialExport.ScenarioPreparation' '-TestExit=Automation Test Queue Empty' '-abslog=E:/agent/game/ue/SkillLab/Saved/Logs/HeadlessSkillActivationFinalTests.log'
+& 'D:/Epic/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' 'E:/agent/game/ue/SkillLab/SkillLab.uproject' -unattended -nop4 -NullRHI -nosplash -nosound '-ExecCmds=Automation RunTests SkillLab.SpatialExport+SkillLab.Presentation.SpatialLifecycle' '-TestExit=Automation Test Queue Empty' '-abslog=E:/agent/game/ue/SkillLab/Saved/Logs/Batch03DeliveryAutomation.log'
 ```
 
-最近代码侧验证日志为 UE 5.8 Development 构建 [`HeadlessSkillActivationFinalBuild.log`](../../../Saved/Logs/HeadlessSkillActivationFinalBuild.log) 和自动化 [`HeadlessSkillActivationFinalTests.log`](../../../Saved/Logs/HeadlessSkillActivationFinalTests.log)。日志记录构建成功，`CaptureFactsProjection` 与 `ScenarioPreparation` 均 Success。Python `test_skill_capture_output` 与 `test_export_skill_spatial` 定向测试共 66 项通过。DX11 真实运行、文件角色和限制见[空间导出工具模块](SpatialDataExportTool.md#verification)及[实现摘要](../../ProgramWorkflow/SkillSystem/Batches/HeadlessSkillActivation/ImplementationSummary.md)。
+Batch03 当前代码侧验证包括 UE 5.8 Win64 Development 构建成功、上述四项 NullRHI 自动化全部 Success，以及 Python 两个定向模块 84 次用例执行全部通过，去重后为 54 个独立用例。自动化日志在测试启动前另有 13 条 `Condition failed`，四项目标测试随后均通过且队列清空。证据见 [`Batch03DeliveryBuild.log`](../../../Saved/Logs/Batch03DeliveryBuild.log) 和 [`Batch03DeliveryAutomation.log`](../../../Saved/Logs/Batch03DeliveryAutomation.log)。
+
+DX11 Fireball、AreaBurst 三目标与空区域、独立诊断取景、BurningBuff 代理及相对路径错误处理证据见[Batch03 交付记录](../../ProgramWorkflow/SkillSystem/Batches/Batch03-CaptureSpatialIteration/Delivery.md)。
 
 ## Runtime Flow
 
@@ -63,11 +63,9 @@ UE 当前定向入口包括 `SkillLab.SpatialExport.CaptureFactsProjection`（�
 
 ## Verification
 
-**HeadlessSkillActivation Capture 06 当前证据**：最新 Review 交接摘要记录 DX11 AreaBurst `20261125T232809-83959165`（3 个 Hit、3 个效果、关联到共同同刻 `frame-0004`）与 Fireball `20261125T232959-e2fbf397`（release/impact 各 7/7）为 complete。UE 5.8 构建和 `CaptureFactsProjection`/`ScenarioPreparation` 成功，Python 定向测试 66/66。最终构建和自动化日志见 [`HeadlessSkillActivationFinalBuild.log`](../../../Saved/Logs/HeadlessSkillActivationFinalBuild.log) 与 [`HeadlessSkillActivationFinalTests.log`](../../../Saved/Logs/HeadlessSkillActivationFinalTests.log)，运行报告和限制见 [实现摘要](../../ProgramWorkflow/SkillSystem/Batches/HeadlessSkillActivation/ImplementationSummary.md)。摘要还记录 ground `20261125T231506-179e4cef`（AreaEmpty/partial）、拒绝 `20261125T231542-256dc4b7` 与握手前缺失 Actor `20261125T231613-87ee36d3`。
+HeadlessSkillActivation Capture 06 的 DX11 运行和协议演进结果属于历史批次，仍可查阅 [实现摘要](../../ProgramWorkflow/SkillSystem/Batches/HeadlessSkillActivation/ImplementationSummary.md)。该批次当时的 AreaBurst/Fireball、构建和 66 项 Python 测试结果不代表当前 Batch03 验证状态。Batch03 已补充 AreaBurst 三目标共同帧和 `AreaEmpty` 终态等 DX11 运行；各 RunId、PNG、摘要和限制以[批次交付记录](../../ProgramWorkflow/SkillSystem/Batches/Batch03-CaptureSpatialIteration/Delivery.md)为准。
 
-当前 checkout 可直接复核的较新 Fireball Capture 为 `20261126T040534-94fdd9df`，状态 complete，记录 9 个事件、1 条效果、3 个空间观察、14 帧，release/impact 各 7/7，17 个文件合计 10,971,839 bytes。该 run 使用当时有效的 `[40,10,55] cm` 空间偏移配置。当前输出树没有 11 月 25 日 AreaBurst/Fireball run 目录，所以上述 11 月 25 日记录在本次文档维护中只按实现摘要引用，未直接复查相应 PNG/JSON。当前可访问 run 没有 AreaBurst 多目标图像。
-
-未覆盖情形仍包括“正式 Cast 已受理但运行时未生成空间对象”的独立终态 Capture。`AreaEmpty`、请求拒绝和身份握手前缺失 Actor 不能替代。最新 run 和限制不构成策划验收、完整键鼠/PIE 验收或跨硬件性能承诺。
+Batch03 的 `AreaEmpty` run 记录了 `request_accepted`、`cast_completed=AreaEmpty`、无 `target_hit/effect_applied`，并保留终态事件没有权威目标位置的限制。BurningBuff 运行覆盖了代理及参照的连续变换和事件身份，但预置训练目标在窗口内静止，移动中的同帧跟随仍未覆盖。代码和 DX11 结果不等于完整键鼠/PIE 或策划体验验收，也不构成跨硬件性能承诺。
 
 本次文档同步只核对源码、配置和既有证据，未重新构建、运行测试或操作游戏。以下代码质量整改定向集成回归仅覆盖列出的34项，不代表完整自动化、资产审查或可见验收。B1/多 Cast 与 P2-CE-1、R 资源修复及 Reset 专项的当前接受依据是 [CastExecutionReview](../../ProgramWorkflow/SkillSystem/Batches/SkillCombatRulesCompletion/CastExecutionReview.md)，其中 **2026-11-12 立即合法资源 Rejected 补证复查**关闭最后该项缺口。报告较早章节的待证状态按其后续结论解读，专项通过不代表整批玩家验收完成。
 

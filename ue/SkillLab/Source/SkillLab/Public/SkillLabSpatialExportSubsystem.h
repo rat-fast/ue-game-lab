@@ -4,6 +4,7 @@
 #include "GameplayTagContainer.h"
 #include "SkillLabSkillTypes.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "UObject/ObjectKey.h"
 #include "SkillLabSpatialExportSubsystem.generated.h"
 
 class AActor;
@@ -81,6 +82,25 @@ private:
 	TArray<FString> CaptureLimitations;
 	TMap<FString, double> CaptureEventTimes;
 	TMap<FString, FString> CaptureEventTypes;
+	struct FCaptureFeedbackEvent
+	{
+		FString EventId;
+		ESkillLabSkillEvent Kind;
+		int32 RequestId;
+		int32 CastId;
+		FObjectKey Target;
+		FVector TargetLocation;
+		FSkillLabSubmissionKey Submission;
+		FName EffectInstance;
+		double Time;
+	};
+	struct FCaptureFeedbackPlacement
+	{
+		double Time = 0.0;
+		TSharedPtr<FJsonObject> Spatial;
+	};
+	TArray<FCaptureFeedbackEvent> CaptureFeedbackEvents;
+	TMap<TWeakObjectPtr<class ASkillLabSkillFeedbackActor>, FCaptureFeedbackPlacement> CaptureFeedbackPlacements;
 	int32 CaptureFrameIndex = 0;
 	double CaptureObservationStart = 0.0;
 	double CaptureObservationEnd = 0.0;
@@ -106,6 +126,29 @@ private:
 	TMap<FString, TArray<double>> CaptureWindowScheduledTimes;
 	TSet<int64> CaptureQueuedFrameTimeKeys;
 	TMap<int32, FString> CaptureFrameOwnerByIndex;
+	TMap<int64, TArray<FString>> CaptureLateAnchorEventIds;
+	struct FCaptureActorSpatialState
+	{
+		FTransform Origin;
+		TSharedPtr<FJsonObject> Visual;
+		TSharedPtr<FJsonObject> Collision;
+		TOptional<FTransform> AimPoint;
+	};
+	struct FCaptureFrameSpatialState
+	{
+		double WorldTime = 0.0;
+		TMap<FObjectKey, FCaptureActorSpatialState> Actors;
+	};
+	struct FCaptureSpatialBinding
+	{
+		TWeakObjectPtr<AActor> Object;
+		TWeakObjectPtr<AActor> ReferenceActor;
+		FObjectKey ObjectKey;
+		FObjectKey ReferenceKey;
+		TOptional<FTransform> FixedReference;
+	};
+	TMap<const FJsonObject*, FCaptureSpatialBinding> CaptureSpatialBindings;
+	TMap<int32, FCaptureFrameSpatialState> CaptureFrameSpatialStates;
 	struct FCaptureAsyncFrameResult
 	{
 		bool bSuccess = false;
@@ -127,6 +170,7 @@ private:
 	TArray<TArray<FColor>> CaptureRingImages;
 	TArray<double> CaptureRingTimes;
 	TArray<TSharedPtr<FJsonObject>> CaptureRingCameraMetadata;
+	TArray<FCaptureFrameSpatialState> CaptureRingSpatialStates;
 	struct FCapturePendingAnchor
 	{
 		double TimeFromRequest = 0.0;
@@ -246,7 +290,9 @@ private:
 	void RecordCaptureSkillEvent(const struct FSkillLabSkillResult& Event);
 	void RecordCaptureRequestResult(const struct FSkillLabSkillResult& Event);
 	void RecordCaptureProjectile(const struct FSkillLabProjectileObservation& Observation);
-	void RecordCaptureSpatialFeedbackActor(class ASkillLabSkillFeedbackActor* Actor, const struct FSkillLabSkillResult& Event, const FString& EventId, double Time);
+	const FCaptureFeedbackEvent* FindCaptureFeedbackEvent(const class ASkillLabSkillFeedbackActor& Actor, double Time, bool& bAmbiguous) const;
+	void MatchCaptureFeedbackPlacement(class ASkillLabSkillFeedbackActor& Actor, FCaptureFeedbackPlacement& Placement);
+	TSharedPtr<FJsonObject> RecordCaptureSpatialFeedbackActor(class ASkillLabSkillFeedbackActor& Actor, const FString& EventId, double Time);
 	void RecordCaptureSkillSpatialObservation(const struct FSkillLabSkillResult& Event, const FString& EventId,
 		const FString& EventType, double Time, bool bObservedSpatialPlacement, bool bTerminalFailureWindow);
 	void RecordCaptureAnimationNotify(const FSkillLabCastExecutionToken& Token, class UAnimSequenceBase* Animation, FGameplayTag EventTag, bool bStateEnd, bool bForwarded);
@@ -257,10 +303,17 @@ private:
 	void CaptureScheduleFrames();
 	bool CaptureCompositeFrame(double TimeFromRequest, const FString& EventId, const FString& WindowId, double TimeFromAnchor, TArray<FString> EventIds = {});
 	bool CapturePersistPng(const TArray<uint8>& Png, double TimeFromRequest, const FString& EventId, const FString& WindowId, double TimeFromAnchor);
-	bool CaptureQueueCompositeFrame(const TArray<FColor>& Composite, double TimeFromRequest, const FString& EventId, const FString& WindowId, double TimeFromAnchor, TSharedPtr<FJsonObject> CameraMetadata = nullptr, TArray<FString> EventIds = {});
+	bool CaptureQueueCompositeFrame(const TArray<FColor>& Composite, double TimeFromRequest, const FString& EventId, const FString& WindowId, double TimeFromAnchor, TSharedPtr<FJsonObject> CameraMetadata = nullptr, TArray<FString> EventIds = {}, const FCaptureFrameSpatialState* SpatialState = nullptr);
 	void FlushCapturePendingAnchors();
 	void DrainCaptureAsyncFrames(bool bWaitForAll);
 	void CaptureFinalizeWindows();
+	AActor* ResolveCaptureTargetActor(const FSkillLabSkillResult& Event) const;
+	void RegisterCaptureSpatialObservation(const TSharedRef<FJsonObject>& Observation, AActor* Object,
+		AActor* ReferenceActor, TOptional<FTransform> FixedReference = {});
+	FCaptureFrameSpatialState CaptureFrameSpatialState() const;
+	TSharedPtr<FJsonObject> BuildCaptureFrameSpatialSample(const FJsonObject& Observation,
+		const FCaptureSpatialBinding& Binding, const FCaptureFrameSpatialState& State, double FrameTime) const;
+	void FinalizeCaptureFrameSpatialSamples();
 	TArray<TSharedPtr<FJsonValue>> BuildCaptureViews() const;
 	TSharedRef<FJsonObject> CaptureNullObject() const;
 };

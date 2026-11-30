@@ -1,0 +1,4531 @@
+{
+  "schema_version": 1,
+  "run_id": "20261130T232754-bd1c7d2d",
+  "effective_spatial_visual_configuration": [
+    {
+      "name": "spatial_tempSpatialBuffMarker_offset_cm",
+      "label": "tempSpatialBuffMarker 空间偏移",
+      "value": [
+        0,
+        0,
+        80
+      ],
+      "unit": "cm",
+      "meaning": "本次执行实际使用的 spatial object=1/event=BuffApplied 空间定义偏移，offset_space=0",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialBuffMarker_offset_space",
+      "label": "空间偏移坐标空间",
+      "value": "reference",
+      "unit": null,
+      "meaning": "本次求值采用的偏移坐标空间",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialBuffMarker_direction_source",
+      "label": "空间方向来源",
+      "value": "reference",
+      "unit": null,
+      "meaning": "本次求值采用的方向来源",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialBuffMarker_visual_rotation_deg",
+      "label": "视觉旋转修正",
+      "value": [
+        0,
+        90,
+        0
+      ],
+      "unit": "degree",
+      "meaning": "空间对象视觉组件的相对旋转修正",
+      "source": "本次接受的有效技能定义"
+    },
+    {
+      "name": "spatial_tempSpatialBuffMarker_visual_scale",
+      "label": "空间对象视觉比例",
+      "value": 0.5,
+      "unit": "ratio",
+      "meaning": "空间对象定义应用的视觉比例因子",
+      "source": "本次接受的有效技能定义"
+    }
+  ],
+  "observations": [
+    {
+      "event_id": "event-target_hit-1-1-4",
+      "event_type": "target_hit",
+      "time_from_request_seconds": 0.5333333611488342,
+      "object_id": "60255",
+      "position_cm": [
+        628,
+        -92,
+        89.5
+      ],
+      "object_basis": "target_actor_origin",
+      "rotation_pitch_yaw_roll_deg": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+        "type": "actor_root",
+        "semantic": "runtime target actor root world transform; object basis is actor origin",
+        "world_transform": {
+          "position_cm": [
+            628,
+            -92,
+            89.5
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "time_from_request_seconds": 0.5333333611488342,
+        "time_delta_seconds": 0,
+        "measurement": "same_observation_callback"
+      },
+      "relative_transform": {
+        "position_cm": [
+          0,
+          0,
+          0
+        ],
+        "rotation_pitch_yaw_roll_deg": [
+          0,
+          0,
+          0
+        ]
+      },
+      "reference_description": "target actor origin, same event observation",
+      "direction_vector": null,
+      "effective_configuration": null,
+      "visual": null,
+      "collision": null,
+      "diagnostic_projections": [
+        {
+          "view_id": "front",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            842.0097343968773,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            842.0097343968773,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -342.00973237066785
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -342.00973237066785
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            831.5615959691429,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            831.5615959691429,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -331.5615939429335
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -331.5615939429335
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-target_hit-1-1-4",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        }
+      ],
+      "frame_samples": [
+        {
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "sample_time_from_request_seconds": 0.4333333559334278,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-4",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.4333333559334278,
+            "world_simulation_time_seconds": 1.7333334237337112,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "sample_time_from_request_seconds": 0.46666669100522995,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-4",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.46666669100522995,
+            "world_simulation_time_seconds": 1.7666667588055134,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "sample_time_from_request_seconds": 0.5000000260770321,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-4",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5000000260770321,
+            "world_simulation_time_seconds": 1.8000000938773155,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "sample_time_from_request_seconds": 0.5333333611488342,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-4",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5333333611488342,
+            "world_simulation_time_seconds": 1.8333334289491177,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "sample_time_from_request_seconds": 0.5666666962206364,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-4",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5666666962206364,
+            "world_simulation_time_seconds": 1.8666667640209198,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "sample_time_from_request_seconds": 0.6000000312924385,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-4",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6000000312924385,
+            "world_simulation_time_seconds": 1.900000099092722,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "sample_time_from_request_seconds": 0.6333333663642406,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-target_hit-1-1-4",
+            "event_type": "target_hit",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6333333663642406,
+            "world_simulation_time_seconds": 1.933333434164524,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        }
+      ],
+      "coordinate_space": "world"
+    },
+    {
+      "event_id": "event-effect_applied-1-1-5",
+      "event_type": "effect_applied",
+      "time_from_request_seconds": 0.5333333611488342,
+      "object_id": "60255",
+      "position_cm": [
+        628,
+        -92,
+        89.5
+      ],
+      "object_basis": "target_actor_origin",
+      "rotation_pitch_yaw_roll_deg": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+        "type": "actor_root",
+        "semantic": "runtime target actor root world transform; object basis is actor origin",
+        "world_transform": {
+          "position_cm": [
+            628,
+            -92,
+            89.5
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "time_from_request_seconds": 0.5333333611488342,
+        "time_delta_seconds": 0,
+        "measurement": "same_observation_callback"
+      },
+      "relative_transform": {
+        "position_cm": [
+          0,
+          0,
+          0
+        ],
+        "rotation_pitch_yaw_roll_deg": [
+          0,
+          0,
+          0
+        ]
+      },
+      "reference_description": "target actor origin, same event observation",
+      "direction_vector": null,
+      "effective_configuration": null,
+      "visual": null,
+      "collision": null,
+      "diagnostic_projections": [
+        {
+          "view_id": "front",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            842.0097343968773,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            842.0097343968773,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -342.00973237066785
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -342.00973237066785
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            831.5615959691429,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            831.5615959691429,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -331.5615939429335
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -331.5615939429335
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-5",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        }
+      ],
+      "frame_samples": [
+        {
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "sample_time_from_request_seconds": 0.4333333559334278,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-5",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.4333333559334278,
+            "world_simulation_time_seconds": 1.7333334237337112,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "sample_time_from_request_seconds": 0.46666669100522995,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-5",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.46666669100522995,
+            "world_simulation_time_seconds": 1.7666667588055134,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "sample_time_from_request_seconds": 0.5000000260770321,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-5",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5000000260770321,
+            "world_simulation_time_seconds": 1.8000000938773155,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "sample_time_from_request_seconds": 0.5333333611488342,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-5",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5333333611488342,
+            "world_simulation_time_seconds": 1.8333334289491177,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "sample_time_from_request_seconds": 0.5666666962206364,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-5",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5666666962206364,
+            "world_simulation_time_seconds": 1.8666667640209198,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "sample_time_from_request_seconds": 0.6000000312924385,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-5",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6000000312924385,
+            "world_simulation_time_seconds": 1.900000099092722,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "sample_time_from_request_seconds": 0.6333333663642406,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-5",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6333333663642406,
+            "world_simulation_time_seconds": 1.933333434164524,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        }
+      ],
+      "coordinate_space": "world"
+    },
+    {
+      "event_id": "event-effect_applied-1-1-6",
+      "event_type": "effect_applied",
+      "time_from_request_seconds": 0.5333333611488342,
+      "object_id": "60255",
+      "position_cm": [
+        628,
+        -92,
+        89.5
+      ],
+      "object_basis": "target_actor_origin",
+      "rotation_pitch_yaw_roll_deg": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+        "type": "actor_root",
+        "semantic": "runtime target actor root world transform; object basis is actor origin",
+        "world_transform": {
+          "position_cm": [
+            628,
+            -92,
+            89.5
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "time_from_request_seconds": 0.5333333611488342,
+        "time_delta_seconds": 0,
+        "measurement": "same_observation_callback"
+      },
+      "relative_transform": {
+        "position_cm": [
+          0,
+          0,
+          0
+        ],
+        "rotation_pitch_yaw_roll_deg": [
+          0,
+          0,
+          0
+        ]
+      },
+      "reference_description": "target actor origin, same event observation",
+      "direction_vector": null,
+      "effective_configuration": null,
+      "visual": null,
+      "collision": null,
+      "diagnostic_projections": [
+        {
+          "view_id": "front",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            842.0097343968773,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            842.0097343968773,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -342.00973237066785
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -342.00973237066785
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            831.5615959691429,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            831.5615959691429,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -331.5615939429335
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -331.5615939429335
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.99999115973037
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        }
+      ],
+      "frame_samples": [
+        {
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "sample_time_from_request_seconds": 0.4333333559334278,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.4333333559334278,
+            "world_simulation_time_seconds": 1.7333334237337112,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "sample_time_from_request_seconds": 0.46666669100522995,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.46666669100522995,
+            "world_simulation_time_seconds": 1.7666667588055134,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "sample_time_from_request_seconds": 0.5000000260770321,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5000000260770321,
+            "world_simulation_time_seconds": 1.8000000938773155,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "sample_time_from_request_seconds": 0.5333333611488342,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5333333611488342,
+            "world_simulation_time_seconds": 1.8333334289491177,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "sample_time_from_request_seconds": 0.5666666962206364,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5666666962206364,
+            "world_simulation_time_seconds": 1.8666667640209198,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "sample_time_from_request_seconds": 0.6000000312924385,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6000000312924385,
+            "world_simulation_time_seconds": 1.900000099092722,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "sample_time_from_request_seconds": 0.6333333663642406,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "60255",
+            "object_basis": "target_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6333333663642406,
+            "world_simulation_time_seconds": 1.933333434164524,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                89.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.TrainingDummyBody",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  69
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.699999988079071,
+                  1.350000023841858
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3.CollisionCylinder",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "capsule_radius_cm": 34,
+              "capsule_half_height_cm": 88
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        }
+      ],
+      "coordinate_space": "world"
+    },
+    {
+      "event_id": "event-effect_applied-1-1-6",
+      "event_type": "effect_applied",
+      "time_from_request_seconds": 0.5333333611488342,
+      "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3",
+      "object_basis": "feedback_actor_origin",
+      "position_cm": [
+        628,
+        -92,
+        169.5
+      ],
+      "rotation_pitch_yaw_roll_deg": [
+        0,
+        90.00000000000003,
+        0
+      ],
+      "direction_vector": [
+        -4.440892098500626e-16,
+        1.0000000000000002,
+        0
+      ],
+      "coordinate_space": "world",
+      "reference_description": "resolved by the same FSkillLabSpatialTransform reference selector used for spatial placement",
+      "reference": {
+        "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+        "type": "actor_root",
+        "semantic": "resolved source/target actor root world transform",
+        "world_transform": {
+          "position_cm": [
+            628,
+            -92,
+            89.5
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "time_from_request_seconds": 0.5333333611488342,
+        "time_delta_seconds": 0,
+        "measurement": "same_skill_event_world_tick"
+      },
+      "relative_transform": {
+        "position_cm": [
+          0,
+          0,
+          80
+        ],
+        "rotation_pitch_yaw_roll_deg": [
+          0,
+          90.00000000000003,
+          0
+        ]
+      },
+      "effective_configuration": {
+        "spatial_definition_configured": true,
+        "offset_cm": [
+          0,
+          0,
+          80
+        ],
+        "offset_space": "reference",
+        "direction_source": "reference",
+        "visual_rotation_pitch_yaw_roll_deg": [
+          0,
+          90,
+          0
+        ],
+        "base_visual_scale": null,
+        "base_visual_scale_status": "not_applicable_for_feedback_actor",
+        "spatial_visual_scale": 0.5,
+        "combined_visual_scale": null
+      },
+      "visual": {
+        "resource_status": "loaded",
+        "resource_path": "/Engine/BasicShapes/Cube.Cube",
+        "component_transform": {
+          "position_cm": [
+            593,
+            -92.00000000000001,
+            169.5
+          ],
+          "rotation_pitch_yaw_roll_deg": [
+            0,
+            90.00000000000003,
+            0
+          ],
+          "scale": [
+            0.699999988079071,
+            0.03500000014901161,
+            0.03500000014901161
+          ]
+        },
+        "actual_world_scale": [
+          0.699999988079071,
+          0.03500000014901161,
+          0.03500000014901161
+        ],
+        "resource_local_bounds_center_cm": [
+          0,
+          0,
+          0
+        ],
+        "resource_local_bounds_extent_cm": [
+          50,
+          50,
+          50
+        ],
+        "visual_center_world_cm": [
+          593,
+          -92.00000000000001,
+          169.5
+        ],
+        "visual_center_basis": "loaded_static_mesh_local_bounds_center_transformed_to_world",
+        "size_basis": "loaded_static_mesh_local_bounds"
+      },
+      "collision": {
+        "sphere_radius_cm": null,
+        "transform": null,
+        "status": "not_applicable_for_feedback_actor"
+      },
+      "diagnostic_projections": [
+        {
+          "view_id": "front",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.9999919384801
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.9999919384801
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.9999919384801
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        },
+        {
+          "view_id": "front",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": true,
+          "reference_position_px": [
+            320,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "side",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            823.9999931859398,
+            122.52000028027416
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            823.9999931859398,
+            186.52000028027416
+          ]
+        },
+        {
+          "view_id": "top",
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "event_id": "event-effect_applied-1-1-6",
+          "coordinate_system": "pane_local_pixels",
+          "object_position_px": [
+            320,
+            -323.9999919384801
+          ],
+          "object_in_front_of_camera": true,
+          "object_inside_pane": false,
+          "reference_position_px": [
+            320,
+            -323.99999115973037
+          ]
+        }
+      ],
+      "frame_samples": [
+        {
+          "frame_id": "frame-0001",
+          "frame_index": 1,
+          "frame_time_from_request_seconds": 0.4333333559334278,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "no_object_snapshot_at_frame_time"
+        },
+        {
+          "frame_id": "frame-0002",
+          "frame_index": 2,
+          "frame_time_from_request_seconds": 0.46666669100522995,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "no_object_snapshot_at_frame_time"
+        },
+        {
+          "frame_id": "frame-0003",
+          "frame_index": 3,
+          "frame_time_from_request_seconds": 0.5000000260770321,
+          "sample_time_from_request_seconds": null,
+          "time_delta_seconds": null,
+          "status": "not_sampled",
+          "measurement": "no_object_snapshot_at_frame_time"
+        },
+        {
+          "frame_id": "frame-0004",
+          "frame_index": 4,
+          "frame_time_from_request_seconds": 0.5333333611488342,
+          "sample_time_from_request_seconds": 0.5333333611488342,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3",
+            "object_basis": "feedback_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5333333611488342,
+            "world_simulation_time_seconds": 1.8333334289491177,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                169.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                90.00000000000003,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3.FrameTop",
+              "world_transform": {
+                "position_cm": [
+                  593,
+                  -92.00000000000001,
+                  169.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  90.00000000000003,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.03500000014901161,
+                  0.03500000014901161
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0005",
+          "frame_index": 5,
+          "frame_time_from_request_seconds": 0.5666666962206364,
+          "sample_time_from_request_seconds": 0.5666666962206364,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3",
+            "object_basis": "feedback_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.5666666962206364,
+            "world_simulation_time_seconds": 1.8666667640209198,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                169.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                90.00000000000003,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3.FrameTop",
+              "world_transform": {
+                "position_cm": [
+                  593,
+                  -92.00000000000001,
+                  169.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  90.00000000000003,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.03500000014901161,
+                  0.03500000014901161
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0006",
+          "frame_index": 6,
+          "frame_time_from_request_seconds": 0.6000000312924385,
+          "sample_time_from_request_seconds": 0.6000000312924385,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3",
+            "object_basis": "feedback_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6000000312924385,
+            "world_simulation_time_seconds": 1.900000099092722,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                169.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                90.00000000000003,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3.FrameTop",
+              "world_transform": {
+                "position_cm": [
+                  593,
+                  -92.00000000000001,
+                  169.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  90.00000000000003,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.03500000014901161,
+                  0.03500000014901161
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        },
+        {
+          "frame_id": "frame-0007",
+          "frame_index": 7,
+          "frame_time_from_request_seconds": 0.6333333663642406,
+          "sample_time_from_request_seconds": 0.6333333663642406,
+          "time_delta_seconds": 0,
+          "measurement": "same_world_tick_before_scene_capture",
+          "sample": {
+            "event_id": "event-effect_applied-1-1-6",
+            "event_type": "effect_applied",
+            "object_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3",
+            "object_basis": "feedback_actor_origin",
+            "run_id": "20261130T232754-bd1c7d2d",
+            "time_from_request_seconds": 0.6333333663642406,
+            "world_simulation_time_seconds": 1.933333434164524,
+            "measurement": "same_world_tick_before_scene_capture",
+            "status": "available",
+            "actor_origin_status": "available",
+            "actor_origin": {
+              "position_cm": [
+                628,
+                -92,
+                169.5
+              ],
+              "rotation_pitch_yaw_roll_deg": [
+                0,
+                90.00000000000003,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            "visual": {
+              "status": "available",
+              "component_id": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabSkillFeedbackActor_3.FrameTop",
+              "world_transform": {
+                "position_cm": [
+                  593,
+                  -92.00000000000001,
+                  169.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  90.00000000000003,
+                  0
+                ],
+                "scale": [
+                  0.699999988079071,
+                  0.03500000014901161,
+                  0.03500000014901161
+                ]
+              },
+              "local_bounds_center_cm": [
+                0,
+                0,
+                0
+              ],
+              "local_bounds_extent_cm": [
+                50,
+                50,
+                50
+              ]
+            },
+            "collision": {
+              "status": "not_applicable",
+              "world_transform": null
+            },
+            "reference": {
+              "status": "available",
+              "world_transform": {
+                "position_cm": [
+                  628,
+                  -92,
+                  89.5
+                ],
+                "rotation_pitch_yaw_roll_deg": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "actor_root",
+              "identity": "/Game/SkillLab/L_SkillLab_NavTest.L_SkillLab_NavTest:PersistentLevel.SkillLabCharacter_3",
+              "measurement": "same_world_tick"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

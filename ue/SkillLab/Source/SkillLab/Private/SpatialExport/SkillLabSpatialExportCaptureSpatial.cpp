@@ -2,6 +2,7 @@
 #include "SkillLabSkillRuntimeComponent.h"
 #include "SkillLabSkillObservation.h"
 #include "SkillLabCastExecution.h"
+#include "SkillLabSpatialExportJson.h"
 #include "SkillLabFireballProjectile.h"
 #include "SkillLabSkillFeedbackActor.h"
 #include "Components/StaticMeshComponent.h"
@@ -13,17 +14,7 @@
 namespace
 {
 	static TSharedRef<FJsonValue> NullValue() { return MakeShared<FJsonValueNull>(); }
-	static TSharedRef<FJsonObject> CaptureTransformJson(const FTransform& Value)
-	{
-		TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
-		const FVector Position = Value.GetLocation();
-		const FRotator Rotation = Value.Rotator();
-		const FVector Scale = Value.GetScale3D();
-		Json->SetArrayField(TEXT("position_cm"), {MakeShared<FJsonValueNumber>(Position.X), MakeShared<FJsonValueNumber>(Position.Y), MakeShared<FJsonValueNumber>(Position.Z)});
-		Json->SetArrayField(TEXT("rotation_pitch_yaw_roll_deg"), {MakeShared<FJsonValueNumber>(Rotation.Pitch), MakeShared<FJsonValueNumber>(Rotation.Yaw), MakeShared<FJsonValueNumber>(Rotation.Roll)});
-		Json->SetArrayField(TEXT("scale"), {MakeShared<FJsonValueNumber>(Scale.X), MakeShared<FJsonValueNumber>(Scale.Y), MakeShared<FJsonValueNumber>(Scale.Z)});
-		return Json;
-	}
+	using SkillLabSpatialExport::CaptureTransformJson;
 	static FString OffsetSpaceName(const ESkillLabSpatialOffsetSpace Value)
 	{
 		switch (Value)
@@ -45,6 +36,7 @@ namespace
 		}
 	}
 }
+
 bool USkillLabSpatialExportSubsystem::ResolveCaptureEventPosition(const FVector& ExplicitPosition, const AActor* TargetActor, FVector& OutPosition)
 {
 	return ResolveCaptureEventPosition(ExplicitPosition, !ExplicitPosition.IsNearlyZero(), TargetActor, OutPosition);
@@ -247,27 +239,86 @@ void USkillLabSpatialExportSubsystem::RecordCaptureProjectile(const FSkillLabPro
 	}
 	Spatial->SetObjectField(TEXT("collision"), Collision);
 	Spatial->SetField(TEXT("diagnostic_projections"), MakeShared<FJsonValueArray>(TArray<TSharedPtr<FJsonValue>>{}));
-	CaptureSpatialObservations.Add(Spatial);
+	Spatial->SetField(TEXT("frame_samples"), MakeShared<FJsonValueArray>(TArray<TSharedPtr<FJsonValue>>{}));
+	AActor* ReferenceActor = Observation.ReferenceType == TEXT("actor_root") || Observation.ReferenceType == TEXT("source_aim_point")
+		? FindObject<AActor>(nullptr, *Observation.ReferenceIdentity) : nullptr;
+	const TOptional<FTransform> FixedReference = Observation.ReferenceType == TEXT("ground_point")
+		? TOptional<FTransform>(Observation.SpatialReferenceTransform) : TOptional<FTransform>();
+	RegisterCaptureSpatialObservation(Spatial, Observation.Projectile.Get(), ReferenceActor, FixedReference);
 	CaptureEnsureWindow(Id, TEXT("object_spawned"), Time);
 }
 
-void USkillLabSpatialExportSubsystem::RecordCaptureSpatialFeedbackActor(ASkillLabSkillFeedbackActor* Actor,
-	const FSkillLabSkillResult& Event, const FString& EventId, const double Time)
+const USkillLabSpatialExportSubsystem::FCaptureFeedbackEvent* USkillLabSpatialExportSubsystem::FindCaptureFeedbackEvent(
+	const ASkillLabSkillFeedbackActor& Actor, const double Time, bool& bAmbiguous) const
 {
-	if (!IsValid(Actor) || EventId.IsEmpty()) return;
-	const auto* Execution = Runtime.IsValid() ? Runtime->FindExecutionByCastId(Event.CastId) : nullptr;
-	if (!Execution) return;
-	const FSkillLabSpatialDefinition* SpatialDefinition = Execution->ActiveDefinition.SpatialDefinitions.FindByPredicate(
-		[Actor](const FSkillLabSpatialDefinition& Candidate)
+	bAmbiguous = false;
+	const FName ObservedKind = Actor.GetObservedEventName();
+	const FObjectKey TargetKey(Actor.GetObservedTargetActor());
+	const FSkillLabSubmissionKey& Submission = Actor.GetObservedSubmissionKey();
+	const FCaptureFeedbackEvent* Match = nullptr;
+	for (const FCaptureFeedbackEvent& Candidate : CaptureFeedbackEvents)
+	{
+		if (Candidate.RequestId != Actor.GetObservedRequestId() || Candidate.CastId != Actor.GetObservedCastId()
+			|| !FMath::IsNearlyEqual(Candidate.Time, Time, 1e-6)
+			|| ObservedKind != FName(*UEnum::GetValueAsString(Candidate.Kind))
+			|| Candidate.Target != TargetKey || Candidate.EffectInstance != Actor.GetObservedEffectInstanceId()
+			|| Candidate.Submission.IsSet() != Submission.IsSet()
+			|| (Submission.IsSet() && !(Candidate.Submission == Submission)))
+			continue;
+		if (TargetKey == FObjectKey()
+			&& (Candidate.Kind != ESkillLabSkillEvent::TargetSelected || !Actor.HasObservedTargetLocation()
+				|| !Candidate.TargetLocation.Equals(Actor.GetObservedTargetLocation())))
+			continue;
+		if (Match)
 		{
-			return Candidate.Object == ESkillLabSpatialObject::Marker && Candidate.Name == Actor->GetObservedBindingName();
+			bAmbiguous = true;
+			return nullptr;
+		}
+		Match = &Candidate;
+	}
+	return Match;
+}
+
+void USkillLabSpatialExportSubsystem::MatchCaptureFeedbackPlacement(ASkillLabSkillFeedbackActor& Actor,
+	FCaptureFeedbackPlacement& Placement)
+{
+	bool bAmbiguous;
+	const FCaptureFeedbackEvent* Match = FindCaptureFeedbackEvent(Actor, Placement.Time, bAmbiguous);
+	if (bAmbiguous)
+	{
+		// Another indistinguishable event can arrive after a provisional match in the same tick.
+		if (Placement.Spatial)
+		{
+			CaptureSpatialBindings.Remove(Placement.Spatial.Get());
+			CaptureSpatialObservations.RemoveSingle(Placement.Spatial);
+			Placement.Spatial.Reset();
+		}
+		CaptureLimitations.AddUnique(FString::Printf(TEXT("空间反馈对象 %s 的原始事件归属有歧义"), *Actor.GetPathName()));
+	}
+	if (!Match || Placement.Spatial)
+		return;
+
+	Placement.Spatial = RecordCaptureSpatialFeedbackActor(Actor, Match->EventId, Match->Time);
+	if (Placement.Spatial)
+		CaptureEnsureWindow(Match->EventId, CaptureEventTypes.FindRef(Match->EventId), Match->Time);
+}
+
+TSharedPtr<FJsonObject> USkillLabSpatialExportSubsystem::RecordCaptureSpatialFeedbackActor(ASkillLabSkillFeedbackActor& Actor,
+	const FString& EventId, const double Time)
+{
+	const auto* Execution = Runtime.IsValid() ? Runtime->FindExecutionByCastId(Actor.GetObservedCastId()) : nullptr;
+	if (!Execution) return nullptr;
+	const FSkillLabSpatialDefinition* SpatialDefinition = Execution->ActiveDefinition.SpatialDefinitions.FindByPredicate(
+		[&Actor](const FSkillLabSpatialDefinition& Candidate)
+		{
+			return Candidate.Object == ESkillLabSpatialObject::Marker && Candidate.Name == Actor.GetObservedBindingName();
 		});
-	if (!SpatialDefinition) return;
+	if (!SpatialDefinition) return nullptr;
 	FSkillLabSpatialResolvedReference ResolvedReference;
 	FString ReferenceError;
 	const bool bHasReference = FSkillLabSpatialTransform::ResolveReference(*SpatialDefinition,
-		Event.SourceActor, Event.TargetActor, Event.RelatedActor.Get(), Event.TargetLocation, ResolvedReference, ReferenceError);
-	const FTransform ObjectTransform = Actor->GetActorTransform();
+		Actor.GetObservedSourceActor(), Actor.GetObservedTargetActor(), Actor.GetObservedRelatedActor(), Actor.GetObservedTargetLocation(), ResolvedReference, ReferenceError);
+	const FTransform ObjectTransform = Actor.GetActorTransform();
 	auto Vector = [](const FVector& Value)
 	{
 		return TArray<TSharedPtr<FJsonValue>>{MakeShared<FJsonValueNumber>(Value.X), MakeShared<FJsonValueNumber>(Value.Y), MakeShared<FJsonValueNumber>(Value.Z)};
@@ -288,7 +339,7 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSpatialFeedbackActor(ASkillLa
 	Spatial->SetStringField(TEXT("event_id"), EventId);
 	Spatial->SetStringField(TEXT("event_type"), CaptureEventTypes.FindRef(EventId));
 	Spatial->SetNumberField(TEXT("time_from_request_seconds"), Time);
-	Spatial->SetStringField(TEXT("object_id"), Actor->GetPathName());
+	Spatial->SetStringField(TEXT("object_id"), Actor.GetPathName());
 	Spatial->SetStringField(TEXT("object_basis"), TEXT("feedback_actor_origin"));
 	Spatial->SetArrayField(TEXT("position_cm"), Vector(ObjectTransform.GetLocation()));
 	Spatial->SetArrayField(TEXT("rotation_pitch_yaw_roll_deg"), Rotation(ObjectTransform.Rotator()));
@@ -332,7 +383,7 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSpatialFeedbackActor(ASkillLa
 		Reference->SetStringField(TEXT("measurement"), TEXT("missing"));
 		Spatial->SetObjectField(TEXT("reference"), Reference);
 		Spatial->SetField(TEXT("relative_transform"), NullValue());
-		CaptureLimitations.AddUnique(FString::Printf(TEXT("空间反馈对象 %s 的实际参照不可用：%s"), *Actor->GetPathName(), *ReferenceError));
+		CaptureLimitations.AddUnique(FString::Printf(TEXT("空间反馈对象 %s 的实际参照不可用：%s"), *Actor.GetPathName(), *ReferenceError));
 	}
 	TSharedRef<FJsonObject> Configuration = MakeShared<FJsonObject>();
 	Configuration->SetBoolField(TEXT("spatial_definition_configured"), true);
@@ -347,7 +398,7 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSpatialFeedbackActor(ASkillLa
 	Spatial->SetObjectField(TEXT("effective_configuration"), Configuration);
 	TSharedRef<FJsonObject> Visual = MakeShared<FJsonObject>();
 	TArray<UStaticMeshComponent*> Components;
-	Actor->GetComponents(Components);
+	Actor.GetComponents(Components);
 	const UStaticMeshComponent* VisualComponent = nullptr;
 	for (const UStaticMeshComponent* Component : Components)
 		if (IsValid(Component) && Component->IsVisible() && Component->GetStaticMesh()) { VisualComponent = Component; break; }
@@ -381,7 +432,7 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSpatialFeedbackActor(ASkillLa
 		Visual->SetField(TEXT("actual_world_scale"), NullValue()); Visual->SetField(TEXT("resource_local_bounds_center_cm"), NullValue());
 		Visual->SetField(TEXT("resource_local_bounds_extent_cm"), NullValue()); Visual->SetField(TEXT("visual_center_world_cm"), NullValue());
 		Visual->SetStringField(TEXT("visual_center_basis"), TEXT("unknown")); Visual->SetStringField(TEXT("size_basis"), TEXT("missing_visual_component"));
-		CaptureLimitations.AddUnique(FString::Printf(TEXT("空间反馈对象 %s 没有可取得的可见 StaticMeshComponent"), *Actor->GetPathName()));
+		CaptureLimitations.AddUnique(FString::Printf(TEXT("空间反馈对象 %s 没有可取得的可见 StaticMeshComponent"), *Actor.GetPathName()));
 	}
 	Spatial->SetObjectField(TEXT("visual"), Visual);
 	TSharedRef<FJsonObject> Collision = MakeShared<FJsonObject>();
@@ -389,7 +440,11 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSpatialFeedbackActor(ASkillLa
 	Collision->SetStringField(TEXT("status"), TEXT("not_applicable_for_feedback_actor"));
 	Spatial->SetObjectField(TEXT("collision"), Collision);
 	Spatial->SetArrayField(TEXT("diagnostic_projections"), {});
-	CaptureSpatialObservations.Add(Spatial);
+	Spatial->SetArrayField(TEXT("frame_samples"), {});
+	const TOptional<FTransform> FixedReference = bHasReference && SpatialDefinition->Source == ESkillLabSpatialSource::Ground
+		? TOptional<FTransform>(ResolvedReference.WorldTransform) : TOptional<FTransform>();
+	RegisterCaptureSpatialObservation(Spatial, &Actor, ResolvedReference.Actor.Get(), FixedReference);
+	return Spatial;
 }
 
 void USkillLabSpatialExportSubsystem::RecordCaptureSkillSpatialObservation(const FSkillLabSkillResult& Event,
@@ -408,6 +463,7 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSkillSpatialObservation(const
 	});
 	if (Event.Event == ESkillLabSkillEvent::TargetSelected && (bHasFeedbackObject || bObservedSpatialPlacement)) return;
 
+	AActor* TargetActor = ResolveCaptureTargetActor(Event);
 	TSharedRef<FJsonObject> Spatial = MakeShared<FJsonObject>();
 	Spatial->SetStringField(TEXT("event_id"), EventId);
 	Spatial->SetStringField(TEXT("event_type"), EventType);
@@ -415,13 +471,13 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSkillSpatialObservation(const
 	if (Event.Event == ESkillLabSkillEvent::TargetSelected)
 		Spatial->SetStringField(TEXT("object_id"), FString::Printf(TEXT("ground:%s"), *EventId));
 	else if (Event.TargetUnitId > 0) Spatial->SetStringField(TEXT("object_id"), FString::FromInt(Event.TargetUnitId));
-	else if (IsValid(Event.TargetActor)) Spatial->SetStringField(TEXT("object_id"), Event.TargetActor->GetPathName());
+	else if (IsValid(TargetActor)) Spatial->SetStringField(TEXT("object_id"), TargetActor->GetPathName());
 	else Spatial->SetField(TEXT("object_id"), NullValue());
 
 	FVector Position = FVector::ZeroVector;
-	const bool bHasActorPosition = IsValid(Event.TargetActor);
+	const bool bHasActorPosition = IsValid(TargetActor);
 	const bool bHasPosition = USkillLabSpatialExportSubsystem::ResolveCaptureEventPosition(
-		Event.TargetLocation, Event.Event == ESkillLabSkillEvent::TargetSelected, Event.TargetActor, Position);
+		Event.TargetLocation, Event.Event == ESkillLabSkillEvent::TargetSelected, TargetActor, Position);
 	if (bHasPosition)
 		Spatial->SetArrayField(TEXT("position_cm"), {MakeShared<FJsonValueNumber>(Position.X), MakeShared<FJsonValueNumber>(Position.Y), MakeShared<FJsonValueNumber>(Position.Z)});
 	else
@@ -432,10 +488,10 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSkillSpatialObservation(const
 	Spatial->SetStringField(TEXT("object_basis"), Event.Event == ESkillLabSkillEvent::TargetSelected ? TEXT("selected_ground_point") : TEXT("target_actor_origin"));
 	if (bHasActorPosition)
 	{
-		const FTransform ObjectTransform = Event.TargetActor->GetActorTransform();
+		const FTransform ObjectTransform = TargetActor->GetActorTransform();
 		Spatial->SetArrayField(TEXT("rotation_pitch_yaw_roll_deg"), {MakeShared<FJsonValueNumber>(ObjectTransform.Rotator().Pitch), MakeShared<FJsonValueNumber>(ObjectTransform.Rotator().Yaw), MakeShared<FJsonValueNumber>(ObjectTransform.Rotator().Roll)});
 		TSharedRef<FJsonObject> Reference = MakeShared<FJsonObject>();
-		Reference->SetStringField(TEXT("identity"), Event.TargetActor->GetPathName());
+		Reference->SetStringField(TEXT("identity"), TargetActor->GetPathName());
 		Reference->SetStringField(TEXT("type"), TEXT("actor_root"));
 		Reference->SetStringField(TEXT("semantic"), TEXT("runtime target actor root world transform; object basis is actor origin"));
 		Reference->SetObjectField(TEXT("world_transform"), CaptureTransformJson(ObjectTransform));
@@ -480,7 +536,10 @@ void USkillLabSpatialExportSubsystem::RecordCaptureSkillSpatialObservation(const
 	Spatial->SetField(TEXT("visual"), NullValue());
 	Spatial->SetField(TEXT("collision"), NullValue());
 	Spatial->SetArrayField(TEXT("diagnostic_projections"), {});
+	Spatial->SetArrayField(TEXT("frame_samples"), {});
 	if (bHasPosition) Spatial->SetStringField(TEXT("coordinate_space"), TEXT("world"));
 	else Spatial->SetField(TEXT("coordinate_space"), NullValue());
-	CaptureSpatialObservations.Add(Spatial);
+	const TOptional<FTransform> FixedReference = !bHasActorPosition && Event.Event == ESkillLabSkillEvent::TargetSelected && bHasPosition
+		? TOptional<FTransform>(FTransform(FQuat::Identity, Position)) : TOptional<FTransform>();
+	RegisterCaptureSpatialObservation(Spatial, TargetActor, TargetActor, FixedReference);
 }

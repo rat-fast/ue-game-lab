@@ -3,6 +3,7 @@ import importlib.util
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -226,7 +227,111 @@ class SpatialExportInputs(unittest.TestCase):
         self.assertEqual(result["status"], "failed")
         self.assertIsNone(result["output_dir"])
         self.assertNotIn("manifest_path", result)
+        self.assertIn(request_path.name, result["errors"][0])
         self.assertIn("test_intent.distance_cm", result["errors"][0])
+
+    def test_capture_resolves_request_and_project_paths_from_launch_directory(self):
+        project_dir = self.root / "project"
+        project_dir.mkdir()
+        relative_project = project_dir / "Fixture.uproject"
+        relative_project.write_text("{}", encoding="utf-8")
+        request_dir = self.root / "requests"
+        request_dir.mkdir()
+        request = dict(self.base, project_path="project/Fixture.uproject")
+        (request_dir / "capture.json").write_text(json.dumps(request), encoding="utf-8")
+        other_project = self.root / "Other.uproject"
+        other_project.write_text("{}", encoding="utf-8")
+        observed = {}
+
+        def transport(normalized, engine, png_size, stop_process):
+            observed["request"] = normalized
+            return 1, {"status": "failed", "output_dir": None, "run_id": None, "errors": ["fixture"]}
+
+        original_cwd = Path.cwd()
+        stdout = io.StringIO()
+        try:
+            os.chdir(self.root)
+            with patch.object(exporter.skill_capture_output, "capture_session", side_effect=transport), \
+                    contextlib.redirect_stdout(stdout):
+                code = exporter.main(["capture", "--request", "requests/capture.json", "--project", "Other.uproject",
+                                      "--engine", str(self.project)])
+        finally:
+            os.chdir(original_cwd)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(observed["request"]["project_path"], str(relative_project.resolve()))
+
+        cli_request_path = request_dir / "cli-project.json"
+        cli_request_path.write_text(json.dumps(self.base), encoding="utf-8")
+        observed.clear()
+        stdout = io.StringIO()
+        try:
+            os.chdir(self.root)
+            with patch.object(exporter.skill_capture_output, "capture_session", side_effect=transport) as capture, \
+                    contextlib.redirect_stdout(stdout):
+                code = exporter.main(["capture", "--request", "requests/cli-project.json", "--project",
+                                      "project/Fixture.uproject", "--engine", str(self.project)])
+            capture.assert_called_once()
+        finally:
+            os.chdir(original_cwd)
+        self.assertEqual(code, 1)
+        self.assertIn("request", observed)
+        self.assertEqual(observed["request"]["project_path"], str(relative_project.resolve()))
+
+    def test_capture_input_errors_include_request_path_and_do_not_start_ue(self):
+        request_path = self.root / "invalid-utf8.json"
+        request_path.write_bytes(b'{"map":"/Game/Test","label":"\xff"}')
+        stdout = io.StringIO()
+        with patch.object(exporter.subprocess, "Popen") as popen, \
+                patch.object(exporter.skill_capture_output, "capture_session") as capture, \
+                contextlib.redirect_stdout(stdout):
+            code = exporter.main(["capture", "--request", str(request_path), "--project", str(self.project),
+                                  "--engine", str(self.project)])
+        popen.assert_not_called()
+        capture.assert_not_called()
+        self.assertEqual(code, 1)
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["status"], "failed")
+        self.assertIn(request_path.name, result["errors"][0])
+        self.assertIsNone(result["output_dir"])
+
+        request_path.write_text('{"map":NaN}', encoding="utf-8")
+        stdout = io.StringIO()
+        with patch.object(exporter.skill_capture_output, "capture_session") as capture, \
+                contextlib.redirect_stdout(stdout):
+            code = exporter.main(["capture", "--request", str(request_path), "--project", str(self.project),
+                                  "--engine", str(self.project)])
+        capture.assert_not_called()
+        self.assertEqual(code, 1)
+        result = json.loads(stdout.getvalue())
+        self.assertIn(request_path.name, result["errors"][0])
+        self.assertIn("NaN", result["errors"][0])
+
+        request_path.write_text("{", encoding="utf-8")
+        stdout = io.StringIO()
+        with patch.object(exporter.skill_capture_output, "capture_session") as capture, \
+                contextlib.redirect_stdout(stdout):
+            code = exporter.main(["capture", "--request", str(request_path), "--project", str(self.project),
+                                  "--engine", str(self.project)])
+        capture.assert_not_called()
+        self.assertEqual(code, 1)
+        result = json.loads(stdout.getvalue())
+        self.assertIn(request_path.name, result["errors"][0])
+        self.assertIn("JSON", result["errors"][0])
+
+    def test_capture_error_output_is_utf8_with_legacy_stdout_encoding(self):
+        request_path = self.root / "缺失请求.json"
+        stdout_bytes = io.BytesIO()
+        stdout = io.TextIOWrapper(stdout_bytes, encoding="cp1252")
+        with patch.object(exporter.sys, "stdout", stdout):
+            code = exporter.main(["capture", "--request", str(request_path), "--project", str(self.project),
+                                  "--engine", str(self.project)])
+        stdout.flush()
+        output = stdout_bytes.getvalue().decode("utf-8")
+        self.assertEqual(code, 1)
+        result = json.loads(output)
+        self.assertIn("无法读取请求文件", result["errors"][0])
+        self.assertIn(request_path.name, result["errors"][0])
 
     def test_defaults_are_filled_without_changing_ground_target(self):
         request = self.normalize()
@@ -256,6 +361,28 @@ class SpatialExportInputs(unittest.TestCase):
         request["views"] = [{"id": "custom", "type": "custom", "location_cm": [0, 0, 0],
                              "rotation_deg": [0, 0, 0], "fov_deg": 90}]
         self.assertEqual(self.normalize(request)["views"][0]["fov_deg"], 90)
+
+    def test_diagnostic_views_accept_independent_center_and_width_overrides(self):
+        request = dict(self.base, views=[
+            {"id": "game", "type": "game"},
+            {"id": "front", "type": "diagnostic", "center_cm": [120, 0, 90],
+             "orthographic_width_cm": 600},
+            {"id": "side", "type": "diagnostic", "orthographic_width_cm": 900},
+            {"id": "top", "type": "diagnostic", "center_cm": [120, 0, 0]},
+        ])
+        normalized = self.normalize(request)
+        self.assertEqual(normalized["views"], request["views"])
+
+        for view, message in (
+            ({"id": "front", "type": "diagnostic", "center_cm": [0, float("inf"), 0]}, "有限数字"),
+            ({"id": "side", "type": "diagnostic", "orthographic_width_cm": 0}, "大于 0"),
+            ({"id": "top", "type": "diagnostic", "orthographic_width_cm": 1e100}, "UE 正交宽度"),
+            ({"id": "front", "type": "diagnostic", "center_world_cm": [0, 0, 0]}, "未知取景字段"),
+        ):
+            with self.subTest(view=view):
+                request["views"] = [{"id": "game", "type": "game"}, view]
+                with self.assertRaisesRegex(exporter.ExportError, message):
+                    self.normalize(request)
 
     def test_png_index_requires_png_header_and_dimensions(self):
         image = self.root / "frame.png"
