@@ -1,4 +1,4 @@
 interface:
   display_name: "SkillLab Baseline Agent"
-  short_description: "整理和审查共享业务基线"
-  default_prompt: "整理或审查一个领域的当前共享业务基线，严格区分已确认业务语义、实现/验证事实和当前限制。"
+  short_description: "整理和审查游戏功能与项目工具的共享基线"
+  default_prompt: "按任务整理或审查 SkillLab 游戏功能与制作、验证工具的共享基线，区分已确认的共享规则、当前实现与验证证据，以及下游使用限制。"
