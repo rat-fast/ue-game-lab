@@ -24,6 +24,6 @@
 
 ## 当前边界
 
-当前策划入口确认的样本仅有四项，及其行为摘要见 `07-ContentBoundary.md`。更广泛的状态规则、目标关系、阶段细节、网络身份或未来技能行为，若没有独立的当前确认与证据，不由概念定义自动推出。
+当前确认的代表性样本为四项，目标与执行摘要见 [03-TargetingAndExecution.md](03-TargetingAndExecution.md)；它们不定义所有技能的完整范围。更广泛的状态规则、目标关系、阶段细节、网络身份或未来技能行为，若没有独立的当前确认与证据，不由概念定义自动推出。
 
 输入意图见 `01-InputIntent.md`；过程概念见 `02-RequestLifecycle.md`；样本目标与执行见 `03-TargetingAndExecution.md`；结果与事件见 `04-EffectsAndStates.md`、`06-FeedbackAndObservability.md`。

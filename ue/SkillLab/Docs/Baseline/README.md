@@ -1,18 +1,20 @@
 # SkillLab 共享领域基线
 
-本目录集中存放跨任务、供相关领域工作共同消费的已确认业务语义和能力边界。参与某个领域任务的 Agent 应读取该领域基线；不要求每个 Agent 加载所有领域的全部基线。
+策划、程序、表现和内容配置等角色从这里取得跨任务共用的游戏规则、工具使用约定和证据边界。按手头的问题选择正文。
 
-## 当前领域
+## 游戏功能
 
-- [SkillSystem](SkillSystem/README.md)：技能系统的共享业务基线。
-- [CharacterPresentation](CharacterPresentation/README.md)：角色与技能表现的共享业务基线。
+- [技能系统](SkillSystem/README.md)涵盖请求、施法、目标、效果与运行事实。
+- [角色与技能表现](CharacterPresentation/README.md)涵盖基础行动状态、技能动作、空间表现与可见验收。
 
-## 使用边界
+## 制作与验证工具
 
-基线记录稳定、已确认且可复用的领域承诺，不替代策划需求、项目当前代码事实或程序任务交接：
+从[工具入口](Tools/README.md)查找技能 Capture、动作总览、Montage Notify 配置和项目测试入口。
 
-- 本次需要实现什么，见 `../Planning/<Domain>/`。
-- 当前代码、配置、资产与验证事实，见 `../ProjectContext/`。
-- 单个程序任务的架构、实现和 Review 状态，见 `../ProgramWorkflow/<Task>/`。
+## 相关材料
 
-更新基线时就地维护领域目录中的唯一当前版本；不要另存日期版或平行副本。不同领域的语义有交集时，引用主要负责的基线，不复制成第二份权威规则。
+- 本次需求与验收目标见[策划入口](../Planning/README.md)。
+- 代码、配置、资产及运行入口见[项目上下文](../ProjectContext/README.md)。
+- 单项任务的实现交接与验证证据见[程序工作流](../ProgramWorkflow/README.md)，采集与动作观察产物见[美术工作流](../ArtWorkflow/README.md)。
+
+共享规则在所属正文就地维护。其他页面链接到规则来源。
