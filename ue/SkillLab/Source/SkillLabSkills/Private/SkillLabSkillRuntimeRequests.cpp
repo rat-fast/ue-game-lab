@@ -197,6 +197,16 @@ FSkillLabSkillResult USkillLabSkillRuntimeComponent::TryActivateRequest(FSkillLa
  Execution.Token.CastId = NextCastId++;
  Execution.ActiveDefinition = Definition;
  Execution.ActiveRequest = Request;
+	if (Definition.FacingPolicy != ESkillLabFacingPolicy::None)
+	{
+		AActor* FacingSource = Request.Caster;
+		AActor* FacingTarget = Definition.FacingPolicy == ESkillLabFacingPolicy::Target
+			? Request.Target : nullptr;
+		const FVector TargetPoint = FacingTarget ? FacingTarget->GetActorLocation() : Request.TargetLocation;
+		const FVector Direction = TargetPoint - (FacingSource ? FacingSource->GetActorLocation() : FVector::ZeroVector);
+		Execution.FacingDirectionSnapshot = FVector(Direction.X, Direction.Y, 0.0f).GetSafeNormal();
+		Execution.bHasFacingDirectionSnapshot = !Execution.FacingDirectionSnapshot.IsNearlyZero();
+	}
  const double Now = GetWorld()->GetTimeSeconds();
  FSkillLabCastLifecycle::FConfig Config;
  Config.WindupSeconds = Definition.Phases.WindupSeconds;
@@ -218,6 +228,11 @@ FSkillLabSkillResult USkillLabSkillRuntimeComponent::TryActivateRequest(FSkillLa
   ForgetRequestId(Request.RequestId);
   return Reject(Request, TEXT("ActivationFailed"));
  }
+	if (Definition.FacingPolicy != ESkillLabFacingPolicy::None && !Execution.bHasFacingDirectionSnapshot)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Skill facing snapshot unavailable for %s Cast %d. The Cast will continue without a facing intent."),
+			*Definition.SkillId.ToString(), Execution.Token.CastId);
+	}
  ListenForInterrupts();
  const auto CastToken = Execution.Token;
  const auto WindupToken = Execution.Lifecycle.GetPhaseToken();
@@ -227,6 +242,8 @@ FSkillLabSkillResult USkillLabSkillRuntimeComponent::TryActivateRequest(FSkillLa
  Started.bSuccess = true; Started.TargetActor = Request.Target;
  Started.TargetLocation = Definition.TargetShape == ESkillLabTargetShape::Ground ? Request.TargetLocation
   : (Request.Target ? Request.Target->GetActorLocation() : FVector::ZeroVector);
+	Started.bHasFacingDirection = Execution.bHasFacingDirectionSnapshot;
+	Started.FacingDirection = Execution.FacingDirectionSnapshot;
  Started.VisualRadius = Definition.Radius; Started.StageDuration = Definition.Phases.WindupSeconds;
  Emit(ESkillLabSkillEvent::Started, Started);
  if (!IsExecutionCurrent(Execution) || !Execution.Lifecycle.IsTokenCurrent(WindupToken)) return Started;

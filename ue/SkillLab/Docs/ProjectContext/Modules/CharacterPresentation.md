@@ -12,19 +12,21 @@
 - `USkillLabCharacterPresentationLuaComponent` 加载 `Config/CharacterPresentation.lua`，持有并绑定 `USkillLabSkillPresentationRouter`，将状态/技能事件交给 Lua，通过类型化回调执行表现命令。
 - `USkillLabCharacterAnimInstance` 缓存 Lua locomotion 意图，并将状态字段写入 `ABP_Unarmed` 既有输入；`USkillLabAnimInstance` 是直接采样 MovementComponent 的独立路径。
 - `USkillLabSkillAnimationComponent` 用 `FSkillLabCastAnimationPlayback` 列表记录完整 token、Montage、NotifyAnimation、弱 AnimInstance 与实例 id；按完整身份播放、停止和转发 Notify。
+- `USkillLabSkillFacingTurnComponent` 订阅 Runtime 原生技能事件，消费 Started 携带的 Cast token 与水平朝向快照，平滑转向并在匹配的 Completed/Cancelled 时恢复 `CharacterMovement` 的面向移动设置；`ASkillLabCharacter` 负责组装该组件。
+- 公共转向率当前为组件 C++ 默认值 900 度/秒，不由单技能 JSON 调节；组件属性可由角色组件默认值覆盖。
 - Router 与 `ASkillLabSkillFeedbackActor` 提供屏幕文字、范围环、目标框、数值占位反馈；FeedbackActor 也用于地面选点预览。`DefaultEngine.ini` 的 CoreRedirects 保留迁移前反射路径兼容。
 - `USkillLabSkillPresentationRouter::ShowSpatial` 消费当前真实事件的空间快照，创建无碰撞反馈代理；`ASkillLabSkillFeedbackActor` 执行变换和按需 C++ 跟随。配置来源与声明语法统一见 [Skills 模块的可选空间配置](SkillLabSkillsRuntime.md#可选空间配置)。
 - `Config/SkillDefinitions.json` 当前四技能以 `castMontage` 绑定 `/Game/SkillLab/Animations/AM_Skill_*`；Provider 还支持兼容 `castAnimation`。空间参数也由该 Provider 读取，不在 `CharacterPresentation.lua` 重复填写。`AnimationDefinitions.json` 是独立原生 AnimInstance 的基础调参入口。
 
 ## Runtime Entry
 
-`ASkillLabCharacter` 创建状态、Lua 表现与技能动画组件；Lua 表现组件 BeginPlay 创建 Router 并订阅 Runtime `OnNativeSkillEvent`，EndPlay 解绑。动画组件不自行订阅技能事件。`Run_SkillLab_DX11.bat` 启动 `-game` 游戏窗口，编辑器 Play 才是 PIE；命令见 [测试模块](TestAndVerification.md)。
+`ASkillLabCharacter` 创建状态、Lua 表现、技能动画和施法转向组件。Lua 表现组件 BeginPlay 创建 Router 并订阅 Runtime `OnNativeSkillEvent`，EndPlay 解绑；施法转向组件独立订阅同一原生事件，动画组件不自行订阅技能事件。`Config/SkillDefinitions.json` 声明逐技能朝向来源，`USkillLabSkillFacingTurnComponent` 负责角色级执行与终态收尾；朝向行为不由 `CharacterPresentation.lua` 编排。`Run_SkillLab_DX11.bat` 启动 `-game` 游戏窗口，编辑器 Play 才是 PIE；命令见 [测试模块](TestAndVerification.md)。
 
 ## Runtime Flow
 
 状态组件观察 CharacterMovement 的真实速度、方向、加速度和 Falling/落地窗口，产生五态快照；Lua 映射为 locomotion intent，`USkillLabCharacterAnimInstance` 同步意图与快照到 `ABP_Unarmed`，UE 执行姿势求值与融合。
 
-技能事件经 Router 进入 Lua：Started 请求动作，Cancelled/Completed 停止对应动作；`CharacterPresentation.lua` 调用受限宿主 `SkillLabPresentation.ShowSpatial()`，C++ 只使用本次回调的结果快照，不能借此传入任意 Actor 或制造事件。Router 对成功的 TargetSelected/Hit/BuffApplied 匹配 Marker 声明；本事件成功创建自定义 Marker 后替代其旧占位反馈，未配置或未成功创建时保留旧路径。持续效果结果与 Cast 动作终态各自路由，不混为一个生命周期。
+技能事件由彼此独立的订阅者消费。Router 将 Started/Cancelled/Completed 送入 Lua 处理动作；施法转向组件在 Started 时使用 Skills 解析的朝向快照，在匹配的 Completed/Cancelled 时结束对应 token 的转向意图。新 Cast 可替换旧转向，旧 token 的终态不能释放新意图。`CharacterPresentation.lua` 仍只组合动作/反馈意图，并调用受限宿主 `SkillLabPresentation.ShowSpatial()`；不能借此传入任意 Actor 或制造事件。Router 对成功的 TargetSelected/Hit/BuffApplied 匹配 Marker 声明；本事件成功创建自定义 Marker 后替代其旧占位反馈，未配置或未成功创建时保留旧路径。持续效果结果与 Cast 动作终态各自路由，不混为一个生命周期。
 
 播放先以事件的完整 token 调用 Runtime `FindExecution` 校验，并从该执行的定义快照读取软路径。`Montage_Play` 使用不停止全部 Montage 的参数；播放记录按 token 保存，停止只定位匹配记录和保存的 Montage 实例，不以数字新旧顺序清理其他 Cast。
 
@@ -44,11 +46,11 @@ Marker 位置和旋转来自共享 `FSkillLabSpatialTransform`，视觉修正叠
 
 ## Current Responsibilities And Evolution Boundaries
 
-C++ 拥有状态事实、来源身份、对象安全与动画执行；Lua 组合表现意图；AnimBP 拥有姿势求值。基础策略优先查 `CharacterPresentation.lua`，状态事实查状态组件，动作绑定查技能 JSON/动画资产，token 与实例校验查动画组件。新增表现语义可重新调整桥接；发现旧终态影响新动作、身份在 Lua/C++ 间丢失或输入重复维护时，应复核分工。
+C++ 拥有状态事实、Cast 身份、施法朝向执行与动画播放安全；Lua 组合动作/反馈意图；AnimBP 拥有姿势求值。基础策略优先查 `CharacterPresentation.lua`，朝向策略查 Skills 定义及 `SkillLabSkillFacingTurnComponent`，状态事实查状态组件，动作绑定查技能 JSON/动画资产，动画 token 与实例校验查动画组件。新增表现语义可重新调整桥接；发现旧终态影响新意图、身份丢失或配置和执行重复维护时，应复核分工。
 
 ## Verification
 
-`SkillLab.Presentation.SubmissionIdentity`、`SkillLab.Presentation.SpatialLifecycle`、`SkillLab.Presentation.CastAnimationResources`、`SkillLab.Animation.DefinitionProvider` 为当前自动化入口。分版本运行、空间配置与 AreaBurst 局部可见证据统一见 [TestAndVerification](TestAndVerification.md)。本次仅同步文档、核对既有日志和截图，没有运行 smoke、Probe、测试或可见验收。
+`SkillLab.Presentation.SkillFacingTurn` 覆盖事件订阅、平滑转向、Cast token 隔离及匹配终态恢复；此外 `SkillLab.Presentation.SubmissionIdentity`、`SkillLab.Presentation.SpatialLifecycle`、`SkillLab.Presentation.CastAnimationResources`、`SkillLab.Animation.DefinitionProvider` 为既有自动化入口。施法转向自动化源已随 `SkillLabEditor Win64 Development` 构建编译，但本批未运行该自动化。用户反馈转向效果不错，当前没有记录具体技能、起始夹角或时点测量。分版本运行、空间配置与 AreaBurst 局部可见证据统一见 [TestAndVerification](TestAndVerification.md)。
 
 既有实际工程 DX11 会话记录 Mend 的 `AM_Skill_Mend` 播放、真实提交与完成，用户随后人工确认技能可释放；HUD 可见截图由 [玩家交互模块](PlayerInteraction.md) 定位。这些证据不构成完整姿势、Notify 视觉时序或双 Montage 并播验收。
 

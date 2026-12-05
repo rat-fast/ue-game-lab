@@ -57,6 +57,7 @@ namespace SkillLabSkillDefinitionParsing
 		if (!Json.IsValid()) return Fail(Error, TEXT("skill entry must be an object"));
 		static const TSet<FString> KnownFields = {
 			TEXT("id"), TEXT("cost"), TEXT("cooldown"), TEXT("magnitude"), TEXT("powerCoefficient"), TEXT("range"), TEXT("radius"),
+			TEXT("facingPolicy"),
 			TEXT("projectileSpeed"), TEXT("projectileCollisionRadius"), TEXT("projectileLifetime"), TEXT("projectileVisualScale"),
 			TEXT("projectileInterceptOtherUnits"), TEXT("windup"), TEXT("active"), TEXT("recovery"), TEXT("duration"), TEXT("period"),
 			TEXT("blockedBy"), TEXT("interruptBy"), TEXT("luaScript"), TEXT("castMontage"), TEXT("castAnimation"), TEXT("releaseTrigger"),
@@ -85,6 +86,12 @@ namespace SkillLabSkillDefinitionParsing
 		if (!ParseLuaDeclaration(*LuaSource, Out.LuaScript, Out, Error)) return false;
 		Out.RecoveryRules.Dodge = ESkillLabRuleDecision::Buffer;
 		Out.LuaSource = *LuaSource;
+		FString FacingPolicy;
+		if (!ReadString(*Json, TEXT("facingPolicy"), FacingPolicy, false, Error)) return false;
+		if (FacingPolicy == TEXT("Target")) Out.FacingPolicy = ESkillLabFacingPolicy::Target;
+		else if (FacingPolicy == TEXT("Direction")) Out.FacingPolicy = ESkillLabFacingPolicy::Direction;
+		else if (FacingPolicy.IsEmpty()) Out.FacingPolicy = ESkillLabFacingPolicy::None;
+		else return Fail(Error, TEXT("facingPolicy must be 'Target' or 'Direction'"));
 
 		const TSharedPtr<FJsonObject>* Spatial = nullptr;
 		if (Json->HasField(TEXT("spatial")) && (!Json->TryGetObjectField(TEXT("spatial"), Spatial) || !Spatial || !Spatial->IsValid()))
@@ -229,6 +236,9 @@ namespace SkillLabSkillDefinitionParsing
 			|| Out.Radius < 0.0f || Out.Phases.WindupSeconds < 0.0f || Out.Phases.ActiveSeconds < 0.0f || Out.Phases.RecoverySeconds < 0.0f
 			|| Out.Duration < 0.0f || Out.Period < 0.0f) return Fail(Error, TEXT("JSON numbers must be nonnegative and range must be positive"));
 		if ((Out.TargetShape == ESkillLabTargetShape::Self) != (Out.Relation == ESkillLabTargetRelation::Self)) return Fail(Error, TEXT("Self target shape and Self relation must be declared together"));
+		if ((Out.FacingPolicy == ESkillLabFacingPolicy::Target && Out.TargetShape != ESkillLabTargetShape::Unit)
+			|| (Out.FacingPolicy == ESkillLabFacingPolicy::Direction && Out.TargetShape != ESkillLabTargetShape::Ground))
+			return Fail(Error, TEXT("facingPolicy Target requires Unit targeting and Direction requires Ground targeting"));
 		if ((Out.Execution == ESkillLabExecutionTemplate::GroundArea) != (Out.TargetShape == ESkillLabTargetShape::Ground)) return Fail(Error, TEXT("GroundArea execution requires Ground target shape, and Ground requires GroundArea"));
 		if (Out.TargetShape == ESkillLabTargetShape::Ground && Out.Radius <= 0.0f) return Fail(Error, TEXT("Ground definitions require a positive JSON radius"));
 		if (Out.Execution == ESkillLabExecutionTemplate::Projectile && Out.TargetShape != ESkillLabTargetShape::Unit) return Fail(Error, TEXT("Projectile execution requires Unit target shape"));

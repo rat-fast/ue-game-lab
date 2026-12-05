@@ -55,6 +55,24 @@ bool FSkillLabDefinitionProviderValidationTest::RunTest(const FString& Parameter
 		TestTrue(TEXT("Only shared runtime classes are assigned"), Ground->AbilityClass && Ground->BehaviorClass);
 	}
 
+	Definitions.Reset();
+	Error.Reset();
+	const FString FacingGroundJson = MakeJson(TEXT("Skill_FacingGroundFixture"), TEXT(",\"radius\":350,\"facingPolicy\":\"Direction\""));
+	TestTrue(TEXT("Ground direction-facing policy parses"), ParseFixture(FacingGroundJson, MakeLua(ValidLua), Definitions, Error));
+	if (const FSkillLabSkillDefinition* FacingGround = Definitions.Find(TEXT("Skill_FacingGroundFixture")))
+	{
+		TestEqual(TEXT("Ground definition retains direction-facing policy"), FacingGround->FacingPolicy, ESkillLabFacingPolicy::Direction);
+	}
+
+	const FString FacingUnitJson = MakeJson(TEXT("Skill_FacingUnitFixture"), TEXT(",\"facingPolicy\":\"Target\""));
+	Error.Reset();
+	Definitions.Reset();
+	TestTrue(TEXT("Unit target-facing policy parses"), ParseFixture(FacingUnitJson, MakeLua(), Definitions, Error));
+	if (const FSkillLabSkillDefinition* FacingUnit = Definitions.Find(TEXT("Skill_FacingUnitFixture")))
+	{
+		TestEqual(TEXT("Unit definition retains target-facing policy"), FacingUnit->FacingPolicy, ESkillLabFacingPolicy::Target);
+	}
+
 	const FString ProjectileLua = TEXT("SkillLabSkill_Define(\"targetShape\",\"Unit\",\"relation\",\"Enemy\",\"effect\",\"Damage\",\"execution\",\"Projectile\")\nfunction OnSkillCast(context) SkillLabSkill_RequestAction(); SkillLabSkill_Finish() end");
 	const FString ProjectileJson = MakeJson(TEXT("Skill_ProjectileFixture"), TEXT(",\"projectileSpeed\":1250,\"projectileCollisionRadius\":18,\"projectileLifetime\":5,\"projectileVisualScale\":0.62,\"projectileInterceptOtherUnits\":true"));
 	Error.Reset();
@@ -78,8 +96,14 @@ bool FSkillLabDefinitionProviderValidationTest::RunTest(const FString& Parameter
 		TestTrue(FString::Printf(TEXT("%s reports a diagnostic"), Label), !LocalError.IsEmpty());
 		if (!ErrorFragment.IsEmpty()) TestTrue(FString::Printf(TEXT("%s identifies the failure"), Label), LocalError.Contains(ErrorFragment));
 	};
-
 	const FString UnitLua = MakeLua()[TEXT("fixture.lua")];
+	ExpectRejected(TEXT("Target-facing policy requires a unit target"),
+		MakeJson(TEXT("Skill_InvalidFacing"), TEXT(",\"radius\":350,\"facingPolicy\":\"Target\"")), ValidLua, TEXT("requires Unit"));
+	ExpectRejected(TEXT("Direction-facing policy requires a ground target"),
+		MakeJson(TEXT("Skill_InvalidFacing"), TEXT(",\"facingPolicy\":\"Direction\"")), UnitLua, TEXT("requires Ground"));
+	ExpectRejected(TEXT("Unknown facing policy is rejected"),
+		MakeJson(TEXT("Skill_InvalidFacing"), TEXT(",\"facingPolicy\":\"Camera\"")), UnitLua, TEXT("facingPolicy"));
+
 	const FString SpatialLua = UnitLua + TEXT("\nSkillLabSkill_Spatial(\"heal\",\"Marker\",\"Hit\",\"Target\",\"World\",\"Reference\",\"Once\",\"KeepRotation\")");
 	const FString SpatialJson = MakeJson(TEXT("Skill_Test"), TEXT(",\"spatial\":{\"heal\":{\"offset\":[1,2,3],\"visualScale\":2}}"));
 	TestTrue(TEXT("Spatial Lua and JSON normalize together"), ParseFixture(SpatialJson, MakeLua(SpatialLua), Definitions, Error));

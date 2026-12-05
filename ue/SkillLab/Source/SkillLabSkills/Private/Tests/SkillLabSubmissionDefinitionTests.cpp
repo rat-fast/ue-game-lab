@@ -57,8 +57,20 @@ bool FSkillLabSubmissionDefinitionTest::RunTest(const FString& Parameters)
 	FString ProductionCatalog;
 	const FString CatalogPath = FPaths::Combine(FPaths::ProjectConfigDir(), TEXT("SkillDefinitions.json"));
 	TestTrue(TEXT("Existing production catalog is readable"), FFileHelper::LoadFileToString(ProductionCatalog, *CatalogPath));
-	TestTrue(TEXT("The four existing production skill definitions remain parseable without edits"),
+	TestTrue(TEXT("The four existing production skill definitions remain parseable"),
 		FSkillLabSkillDefinitionProvider::ParseCatalogText(ProductionCatalog, {}, Definitions, Error));
+	if (const FSkillLabSkillDefinition* Fireball = Definitions.Find(TEXT("Skill_Fireball")))
+	{
+		TestEqual(TEXT("Fireball declares target-facing policy"), Fireball->FacingPolicy, ESkillLabFacingPolicy::Target);
+	}
+	if (const FSkillLabSkillDefinition* AreaBurst = Definitions.Find(TEXT("Skill_AreaBurst")))
+	{
+		TestEqual(TEXT("AreaBurst declares confirmed-direction policy"), AreaBurst->FacingPolicy, ESkillLabFacingPolicy::Direction);
+	}
+	if (const FSkillLabSkillDefinition* Mend = Definitions.Find(TEXT("Skill_Mend")))
+	{
+		TestEqual(TEXT("Unconfigured skill defaults to no facing intent"), Mend->FacingPolicy, ESkillLabFacingPolicy::None);
+	}
 	if (Definitions.Num() == 4)
 	{
 		for (const FName SkillId : { FName(TEXT("Skill_Fireball")), FName(TEXT("Skill_AreaBurst")), FName(TEXT("Skill_Mend")), FName(TEXT("Skill_BurningBuff")) })

@@ -12,6 +12,25 @@
 - 动作终止与独立持续效果分开。燃烧等持续效果是否继续或结束由技能运行事件表达。
 - 缺少动作资源时不能伪造或阻断权威技能结果；具体玩家可观察降级仍未确认。
 
+## 施法转向
+
+共享业务规则依据 [Batch05 技能快速转向需求](../../Planning/CharacterPresentation/Batches/Batch05-SkillFacingTurn/SkillFacingTurnRequirements.md)。本节记录已确认的行为边界，不指定转动组件、事件字段或角色旋转实现。
+
+- 只有技能请求正式受理并开始施法后才启动该 Cast 的转向；预览和被拒绝的请求不触发转向。
+- 转向与既定前摇及施法动作并行开始，不增加技能成本或冷却，也不等待转向完成后才释放或提交。
+- 目标指向使用技能已确认的目标身份，方向指向使用技能已确认的方向。转向不重选目标，也不改变技能瞄准、结算规则或已定释放时点。
+- 转向意图只在关联施法有效时段内生效。正常完成、取消、打断、死亡或 Reset 时结束对应意图并交还角色基础朝向行为；新施法隔离或取代旧意图，旧施法事件不得覆盖当前朝向。
+- 转向失败不得阻断权威技能结果，不额外冻结玩家输入或创建全局控制锁。普通移动转向继续沿用现有体验，转向结束后由基础角色行为重新驱动朝向。
+- 首版使用共用调校速度，不要求逐技能速度。需求中约 900 度/秒仅是首轮试玩起点，最终速度仍以可见调校为准。
+
+需求列出的 Firebolt 目标指向与 ArcStrike 方向指向是本批样本语义。当前工程内容尚未确认这两个策划样本与现有技能定义的映射；实现摘要中的 Fireball=`Target`、AreaBurst=`Direction` 仅为临时验证配置，不能作为最终产品选择。Firebolt 前摇中是否随同一已确认目标的位置变化继续追转仍待体验决定。
+
+## 当前实现与验证
+
+角色级转向组件已组装并消费正式 Cast Started 意图，以完整 Cast token 隔离新旧请求，在匹配的 Completed/Cancelled 终态清理朝向控制并恢复移动朝向设置。技能定义解析与 Started 方向快照接入也已实现；当前 `Target` 使用请求受理时已确认目标的位置生成朝向快照，`Direction` 使用已确认地面位置。公共组件当前默认转速为 900 度/秒，仍属首轮调校起点。具体实现状态见 [Batch05 实现摘要](../../ProgramWorkflow/CharacterPresentation/Batches/Batch05-SkillFacingTurn/ImplementationSummary.md)。
+
+独立 Review 对公共角色转向组件切片未发现阻塞问题，定向组件自动化覆盖平滑转动、身份替换、旧事件隔离和终态清理。该 Review 发生在技能策略接入完整验证之前；当前实现摘要报告已加入策略解析和 Started 方向快照，但本批新增自动化未运行，且没有完整真实请求链或可见验收证据。已确认规则、当前实现范围和证据边界由 [资产与验证边界](03-AssetsAndVerification.md)汇总。
+
 ## 空间配置的当前承诺
 
 业务来源为 [空间适配共用边界](../../Planning/CharacterPresentation/Batches/Batch04-OnDemandSpatialAdaptation/README.md)及 [空间配置需求](../../Planning/CharacterPresentation/Batches/Batch04-OnDemandSpatialAdaptation/01-SkillSpatialConfigurationSupport.md)。

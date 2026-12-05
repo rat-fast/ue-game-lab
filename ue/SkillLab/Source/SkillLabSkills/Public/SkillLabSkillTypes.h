@@ -49,6 +49,9 @@ enum class ESkillLabSubmissionTargetBinding : uint8 { Source, RequestTarget, Req
 UENUM(BlueprintType)
 enum class ESkillLabCompletionMode : uint8 { ScriptOrEvent, AllSubmissionPointsResolved };
 
+UENUM(BlueprintType)
+enum class ESkillLabFacingPolicy : uint8 { None, Target, Direction };
+
 /** Identifies a Cast in the Runtime instance and generation that created it. */
 USTRUCT()
 struct SKILLLABSKILLS_API FSkillLabCastExecutionToken
@@ -168,6 +171,9 @@ struct SKILLLABSKILLS_API FSkillLabSkillResult
 	UPROPERTY(BlueprintReadOnly) int32 TargetUnitId = 0;
 	UPROPERTY(BlueprintReadOnly) TObjectPtr<AActor> SourceActor = nullptr;
 	UPROPERTY(BlueprintReadOnly) TObjectPtr<AActor> TargetActor = nullptr;
+	/** Snapshot resolved by Skills for the Started event. Presentation only consumes it. */
+	UPROPERTY(BlueprintReadOnly) bool bHasFacingDirection = false;
+	UPROPERTY(BlueprintReadOnly) FVector FacingDirection = FVector::ZeroVector;
 	/** Borrowed spatial context; does not extend the related actor's lifetime. */
 	UPROPERTY(Transient) TWeakObjectPtr<AActor> RelatedActor;
 	UPROPERTY(BlueprintReadOnly) FVector TargetLocation = FVector::ZeroVector;
@@ -200,6 +206,7 @@ struct SKILLLABSKILLS_API FSkillLabSkillDefinition
 	UPROPERTY(BlueprintReadOnly) FSkillLabCastPhaseDurations Phases;
 	UPROPERTY(BlueprintReadOnly) ESkillLabEffectKind Effect = ESkillLabEffectKind::Damage;
 	UPROPERTY(BlueprintReadOnly) ESkillLabExecutionTemplate Execution = ESkillLabExecutionTemplate::InstantTarget;
+	UPROPERTY(BlueprintReadOnly) ESkillLabFacingPolicy FacingPolicy = ESkillLabFacingPolicy::None;
 	UPROPERTY(BlueprintReadOnly) ESkillLabOperationCategory Category = ESkillLabOperationCategory::Skill;
 	UPROPERTY(BlueprintReadOnly) FGameplayTag AbilityCategory;
 	UPROPERTY(BlueprintReadOnly) TSubclassOf<USkillLabSkillBehavior> BehaviorClass;

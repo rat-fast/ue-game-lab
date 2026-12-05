@@ -15,13 +15,13 @@
 | `SkillLabSkillRuntimeRequests.cpp`、`SkillLabSkillRuntimeRules.cpp` | 共同仲裁、门控、单槽意图、状态/规则窗口 |
 | `SkillLabSkillRuntimeExecution.cpp`、`SkillLabSkillGameplayAbility.*` | Ability 绑定、阶段、Notify 与终止 |
 | `SkillLabSkillRuntimeSubmission.cpp`、`SkillLabSkillRuntimeUnconfirmed.cpp`、`SkillLabSkillRuntimeConfirmation.cpp` | 提交事务、有限等待、原身份确认 |
-| `SkillLabSkillDefinitionProvider.*`、`SkillLabLuaDeclarationParsing.cpp`、`SkillLabSkillEntryParsing.cpp`、`SkillLabSkillRuleParsing.cpp`、`SkillLabSubmissionDefinitionParsing.cpp` | 内容目录、Lua 声明、JSON 字段/规则/提交点校验；内部声明见 `SkillLabSkillDefinitionParsing.h` |
+| `SkillLabSkillDefinitionProvider.*`、`SkillLabLuaDeclarationParsing.cpp`、`SkillLabSkillEntryParsing.cpp`、`SkillLabSkillRuleParsing.cpp`、`SkillLabSubmissionDefinitionParsing.cpp` | 内容目录、Lua 声明、JSON 字段/规则/提交点校验；朝向策略解析与目标形状校验也在 `SkillLabSkillEntryParsing.cpp`；内部声明见 `SkillLabSkillDefinitionParsing.h` |
 | `SkillLabSkillBehavior.*`、`SkillLabSkillBehaviorLua.cpp`、`SkillLabSubmissionPointExecution.cpp` | 通用 Lua Behavior、受限宿主及每 Cast 点表 |
 | `SkillLabSpatialTransform.*` | Skills 与 Presentation 共用的受控空间来源解析及变换计算；执行路径读取定义快照 |
 | `SkillLabTargetingService.*`、`SkillLabSkillEffectExecutor.*`、`SkillLabSubmittedEffect.cpp`、`SkillLabFireballProjectile.*` | 目标检查、效果执行、已交付投射物命中 |
 | `SkillLabSubmissionResults.*`、`SkillLabUnconfirmedSubmissions.*`、`SkillLabSkillEffectEventAdapter.*` | 生产记录、会话未决/冷却、持续效果来源观察 |
 
-内容入口为 `Config/SkillDefinitions.json` 及其 `luaScript` 指向的 `Config/Skill_*.lua`。Lua `SkillLabSkill_Define` 声明技能执行/效果规则；空间配置是按技能、按对象可选的扩展，写法见下文。`SkillLabSkills` 私有依赖 `SkillLabLuaRuntime` facade，不自行编译 Lua 第三方源码。
+内容入口为 `Config/SkillDefinitions.json` 及其 `luaScript` 指向的 `Config/Skill_*.lua`。Lua `SkillLabSkill_Define` 声明技能执行/效果规则；JSON 保存技能的 `facingPolicy` 朝向来源和其他可调内容；空间配置是按技能、按对象可选的扩展，写法见下文。JSON 字段语义与解析代码目前合并记录在本模块文档，没有单独的配置手册。`SkillLabSkills` 私有依赖 `SkillLabLuaRuntime` facade，不自行编译 Lua 第三方源码。
 
 ## Runtime Entry
 
@@ -37,10 +37,15 @@
 4. 进入 Windup，按 Timer/GameplayEvent 释放并进入 Active；每 Cast Behavior 维护独立点表，按声明派发 Script、Release、Timer、GameplayEvent 点，统一走 Begin/Resolve/Abort 防重。行为完成后进入 Recovery/终态；控制状态和受击规则经同一执行身份处理。
 5. 提交键 `FSkillLabSubmissionKey` 保留稳定 Id、RequestId、Runtime、generation、Cast、点、operation 与 transaction；生产接受、投射物交付、效果应用和命中分别记录。能量预留/结算由 GAS 执行；唯一费用和冷却按已确认提交事实处理，不由 Lua 返回值替代。
 6. 空间对象声明与 JSON 参数在同一有效定义目录解析。Projectile 在正式提交的实际生成点读取当前参照并应用 Spawn 偏移，已交付对象继续独立运行。`MakeResult` 将空间定义和请求的 RelatedActor 带入事件快照，供表现和延迟效果使用；坐标语义与对象类型不改变目标合法性或结算规则。
+7. 定义可选 `facingPolicy` 为 `Target` 或 `Direction`。解析器分别要求 Unit 或 Ground 目标形状，省略时为 `None`。成功激活后，`SkillLabSkillRuntimeRequests.cpp` 按已验证请求生成水平朝向快照，并只随带完整 Cast token 的 `Started` 事件发布；该机制不改变目标选择、释放时点或效果结算。当前 `Skill_Fireball=Target`、`Skill_AreaBurst=Direction` 是供测试的临时内容映射，尚未确认为最终样本范围。
 
 ## Current Behavior
 
 目标形状为 `Self/Unit/Ground`，关系为 `Self/Ally/Enemy/Any`，效果为 `Damage/Healing/DamageOverTime`，执行模板为 `InstantTarget/Projectile/GroundArea`。当前四个生产技能均使用 `USkillLabLuaSkillBehavior`；没有显式 `submissionPoints` 时生成隐式 Script 点 1，并保持旧目标绑定。显式点 id 为正 int32，声明包含 trigger、target，Timer 配 delay，GameplayEvent 配 eventTag；Provider 校验重复、角色冲突和目标适配。完成模式为 `ScriptOrEvent` 或 `AllSubmissionPointsResolved`，后者等待点表收束。
+
+### 施法朝向策略
+
+`Config/SkillDefinitions.json` 的 `facingPolicy` 是技能内容入口：`Target` 使用正式请求中已验证目标在受理时的位置生成朝向快照；`Direction` 使用已确认的地面目标位置生成方向快照；省略字段表示不请求转向。解析和目标形状兼容校验由 `SkillLabSkillEntryParsing.cpp` 负责，策略随定义快照进入 `USkillLabCastExecution`，方向随 Started 事件传给表现层。配置值不承载转速或生命周期逻辑。当前 Fireball/AreaBurst 的值仅为临时测试映射；目标移动后的追转行为尚未定为产品规则。
 
 含 GameplayEvent 提交点的定义必须配置正数 `active` 超时；缺省或零值由 `SkillLabSkillEntryParsing.cpp` 在加载期拒绝。释放后该等待由既有 `ActiveTimeout` 取消契约保障结束，不能依赖已清理的释放事件超时；无此类提交点的定义不因该校验被强制配置 Active 时长。
 
@@ -80,7 +85,7 @@ Fireball 的 `visualScale` 乘现有 `projectileVisualScale`，`visualRotation` 
 
 ## Verification
 
-当前自动化入口及 B1/多 Cast、重入修复、R+Reset 的分版本通过证据见 [TestAndVerification](TestAndVerification.md)。空间解析、Spawn、Related 来源和受限表现生命周期的定向验证也列于该文档。本次文档同步只做静态核对，未构建或执行测试。
+当前自动化入口及 B1/多 Cast、重入修复、R+Reset 的分版本通过证据见 [TestAndVerification](TestAndVerification.md)。施法朝向定义快照与 Started 事件有 `SkillLab.Skills.FacingPolicyStartedSnapshot` 覆盖；该测试随 UE 5.8 `SkillLabEditor Win64 Development` 构建编译成功，但本批尚未运行自动化。空间解析、Spawn、Related 来源和受限表现生命周期的定向验证也列于该文档。
 
 实际工程已有四技能定义加载和释放证据；若快捷键到达后出现 `definition missing`，先沿 Provider 加载日志及实际启动工程的 DLL 定位。源码已接受 `combatRules`，旧 DLL 报 `unknown catalog field 'combatRules'` 的交付问题需更新实际工程构建，不应删改生产配置适配旧版。具体证据见测试模块的实际工程交付记录。
 

@@ -39,13 +39,13 @@ HUD 由 Widget 刷新时向 manager 拉取 Runtime/定义/快捷键快照，不�
 
 Runtime 管理角色级执行集合、单槽 latest-wins 意图和会话屏障；`USkillLabCastExecution` 拥有每 Cast 的可变状态。身份使用 Runtime、generation、CastId 组成的完整 token。已确认交付的投射物、目标 ASC 持有的持续 GE 及未决提交记录各有独立寿命，不随普通 Cast 终态一并销毁。详见 Skills 模块。
 
-角色表现另走 `CharacterMovement -> CharacterAnimationStateComponent -> CharacterPresentation.lua -> CharacterAnimInstance -> ABP_Unarmed`；技能事件由 Lua 表现组件创建并绑定的 Router 转发，再按完整 token 播放/停止动作。`SkillLabSkills` 不依赖表现模块、不创建表现对象。公共 Lua facade 由 Skills 与 Presentation 按需私有依赖；Lua 不直接拥有 ASC、Actor 或动画求值。
+角色表现另走 `CharacterMovement -> CharacterAnimationStateComponent -> CharacterPresentation.lua -> CharacterAnimInstance -> ABP_Unarmed`；技能动作事件由 Lua 表现组件的 Router 转发并按完整 token 播放/停止，施法朝向事件由 `USkillLabSkillFacingTurnComponent` 消费并按 Cast token 收尾。Skills 只在 Started 事件提供已解析方向快照，不依赖表现模块、不创建表现对象。公共 Lua facade 由 Skills 与 Presentation 按需私有依赖；Lua 不直接拥有 ASC、Actor 或动画求值。
 
 空间导出通过 `tools/export_skill_spatial.py` 启动真实 `-game -d3d11` 工程；`USkillLabSpatialExportSubsystem` 在原 World 读取 Runtime/对象状态、订阅事实、冻结四视图相机快照并采集 RHI PNG。正式技能请求仍走 `SubmitSkillRequest()`，测试请求的目标场景准备不引入 Runtime 专用准入。Capture 输出由 `skill_capture_output.py` 校验/发布，`skill_capture_projection.py` 生成 `result.md`、`spatial.json` 与 `run.json`，PNG 由 UE 写入 `frames/`。协议、文件和复现入口见[空间导出工具模块](Modules/SpatialDataExportTool.md)。
 
 ## 配置、资产和内容来源
 
-- `Config/SkillDefinitions.json` 提供数值、阶段、动画软路径、规则 profile、提交点声明及 `luaScript` 绑定；绑定 Lua 的 `SkillLabSkill_Define` 提供目标、关系、效果、执行模板和规则声明。Provider 统一解析并原子替换有效候选目录；`FSkillLabSkillBehaviorRegistry::ApplySharedRuntimeClasses` 只设置共享 Ability/Behavior 类。解析分工见 Skills 模块。
+- `Config/SkillDefinitions.json` 提供数值、阶段、动画软路径、规则 profile、提交点声明、可选 `facingPolicy` 及 `luaScript` 绑定；绑定 Lua 的 `SkillLabSkill_Define` 提供目标、关系、效果、执行模板和规则声明。Provider 统一解析并原子替换有效候选目录；`FSkillLabSkillBehaviorRegistry::ApplySharedRuntimeClasses` 只设置共享 Ability/Behavior 类。JSON 内容字段与对应解析代码目前在模块文档中一起说明，没有独立的 C++ 手册和配置手册；字段入口见 Skills 模块。
 - 当前四技能为 `Skill_Fireball`、`Skill_AreaBurst`、`Skill_Mend`、`Skill_BurningBuff`，均使用通用 Lua Behavior；生产 JSON 未显式配置多提交点，沿用隐式 Script 点。运行宿主提供受限 `SkillLabSkill_RequestAction`、`SkillLabSkill_ApplyEffect`、`SkillLabSkill_Finish`，不支持常驻协程。每个技能都可以省略空间配置；仅需空间行为的对象添加 Lua `SkillLabSkill_Spatial` 声明和 JSON `spatial` 同名参数。写法、缺省兼容及重载快照规则见 [Skills 模块](Modules/SkillLabSkillsRuntime.md#可选空间配置)。
 - 四技能当前均以 `castMontage` 绑定 `/Game/SkillLab/Animations/AM_Skill_*`。`castAnimation` 是兼容解析路径；当前生产 Montage 同属 `DefaultGroup/DefaultSlot`，不能据多 Cast token 隔离宣称已完成可见双 Montage 验收。
 - `Config/CharacterPresentation.lua` 编排 locomotion 与技能 Started/终态动作；`Config/AnimationDefinitions.json` 用于独立原生 `USkillLabAnimInstance` 路径的移动阈值/方向范围。角色表现链使用 `USkillLabCharacterAnimInstance` 桥接，二者不混用。

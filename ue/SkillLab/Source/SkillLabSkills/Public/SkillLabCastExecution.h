@@ -19,6 +19,9 @@ public:
 	UPROPERTY(Transient) TObjectPtr<USkillLabSkillBehavior> ActiveBehavior;
 	UPROPERTY(Transient) FSkillLabSkillRequest ActiveRequest;
 	UPROPERTY(Transient) FSkillLabSkillDefinition ActiveDefinition;
+	/** Horizontal world direction captured when this accepted request is prepared. */
+	FVector FacingDirectionSnapshot = FVector::ZeroVector;
+	bool bHasFacingDirectionSnapshot = false;
 	FTimerHandle PhaseTimer;
 	FTimerHandle ActiveTimeoutTimer;
 	FTimerHandle IndeterminateTimer;

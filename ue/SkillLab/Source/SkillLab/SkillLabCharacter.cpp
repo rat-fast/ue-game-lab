@@ -14,6 +14,7 @@
 #include "SkillLabSkillAnimationComponent.h"
 #include "SkillLabCharacterAnimationStateComponent.h"
 #include "SkillLabCharacterPresentationLuaComponent.h"
+#include "SkillLabSkillFacingTurnComponent.h"
 #include "AbilitySystemComponent.h"
 
 ASkillLabCharacter::ASkillLabCharacter()
@@ -43,6 +44,7 @@ ASkillLabCharacter::ASkillLabCharacter()
 	SkillAnimationComponent = CreateDefaultSubobject<USkillLabSkillAnimationComponent>(TEXT("SkillAnimation"));
 	CharacterAnimationStateComponent = CreateDefaultSubobject<USkillLabCharacterAnimationStateComponent>(TEXT("CharacterAnimationState"));
 	CharacterPresentationLuaComponent = CreateDefaultSubobject<USkillLabCharacterPresentationLuaComponent>(TEXT("CharacterPresentationLua"));
+	SkillFacingTurnComponent = CreateDefaultSubobject<USkillLabSkillFacingTurnComponent>(TEXT("SkillFacingTurn"));
 }
 
 void ASkillLabCharacter::BeginPlay()

@@ -47,6 +47,7 @@ DX11 Fireball、AreaBurst 三目标与空区域、独立诊断取景、BurningBu
 | 范围/前缀 | 测试后缀 |
 | --- | --- |
 | `SkillLab.Skills.` 定义与阶段 | `CastLifecycle`、`DefinitionValidation`、`SubmissionDefinition`、`CastGameplayEvent` |
+| 施法朝向完整名 | `SkillLab.Skills.FacingPolicyStartedSnapshot`、`SkillLab.Presentation.SkillFacingTurn`；`SubmissionDefinition` 同时断言当前生产定义策略解析结果 |
 | `SkillLab.Skills.` Cast 场景拆分 | `CastTimingAndReservations`、`CastUnconfirmedReentry`、`CastSettlementTermination`、`CastRuleWindowTransitions`、`CastControlTransitions`、`CastDeferredIntent`、`CastFixtureCleanup` |
 | `SkillLab.Skills.` 执行与仲裁 | `CastExecutionOwnership`、`SharedCastArbitration`、`CastIntentLifecycle`、`CastControlAndRules`、`CastRequestReentry`、`CastSubmissionIsolation` |
 | `SkillLab.Skills.` 提交、寿命与来源 | `MultipleSubmissions`、`SubmittedActionLifetime`、`ProductionRecords`、`SubmissionReconciliation`、`LateSubmission`、`UnconfirmedSubmission`、`AreaSubmissionSettlement`、`SubmissionFeedbackRouting`、`SubmissionFeedbackIdentity` |
@@ -56,6 +57,8 @@ DX11 Fireball、AreaBurst 三目标与空区域、独立诊断取景、BurningBu
 | `SkillLab.GAS.` | `DamageCalculation`、`EnergyLedger`、`EnergySettlementHistory`、`ResourceWriteIntegration`、`ResourceExecutionBoundary` |
 | 表现与动画完整名 | `SkillLab.Presentation.SubmissionIdentity`、`SkillLab.Presentation.CastAnimationResources`、`SkillLab.Animation.DefinitionProvider` |
 | 其他既有入口，本次未复测 | `SkillLab.UI.WidgetTreeBeforeSlate`、`SkillLab.LuaRuntime.Boundary` |
+
+2026-12-04，实际工程 UE 5.8 `SkillLabEditor Win64 Development` 构建成功，包含施法朝向实现与新增自动化的编译。`SkillLab.Skills.FacingPolicyStartedSnapshot` 和 `SkillLab.Presentation.SkillFacingTurn` 尚未运行；用户已反馈转向效果不错，但未记录样本技能、角度或施法时点证据。构建和定性反馈不能替代逐项自动化与验收场景记录。
 
 ## Current Responsibilities And Evolution Boundaries
 
